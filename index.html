@@ -1,0 +1,370 @@
+﻿<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Autos del Sur RC | Concesionaria en Glew, Zona Sur</title>
+<meta name="description" content="Autos del Sur RC en Glew: usados seleccionados y 0km, financiación, consignaciones y atención personalizada en Zona Sur.">
+<meta name="theme-color" content="#0A0A0A">
+<link rel="icon" href="LOGO.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0A;--card:#141414;--line:#262626;--red:#E62E2D;--red2:#ff4443;--txt:#fff;--mut:#A3A3A3;--r:20px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{background:var(--bg);color:var(--txt);font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,92%);margin-inline:auto}
+section{padding:80px 0}
+.eyebrow{color:var(--red);font-size:.75rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+h2{font-size:clamp(1.8rem,4.5vw,2.8rem);line-height:1.1;letter-spacing:-.02em;margin:10px 0 14px;font-weight:800}
+.lead{color:var(--mut);max-width:620px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:999px;font-weight:700;font-size:.95rem;border:1px solid transparent;cursor:pointer;font-family:inherit;transition:transform .25s,background .25s,box-shadow .25s,border-color .25s;color:#fff}
+.btn:hover{transform:translateY(-2px)}
+.btn-red{background:var(--red)}
+.btn-red:hover{background:var(--red2);box-shadow:0 10px 30px -8px rgba(230,46,45,.6)}
+.btn-ghost{border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.04)}
+.btn-ghost:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.btn-sm{padding:11px 18px;font-size:.85rem}
+svg{width:1.2em;height:1.2em;fill:currentColor;flex:none}
+
+/* NAV */
+nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(10,10,10,.6);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+.brand img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.brand span{font-size:.95rem}
+.links{display:none;gap:32px}
+.links a{color:var(--mut);font-size:.9rem;font-weight:500;transition:color .2s;position:relative}
+.links a::after{content:"";position:absolute;left:0;bottom:-4px;height:2px;width:0;background:var(--red);transition:width .25s}
+.links a:hover{color:#fff}.links a:hover::after{width:100%}
+.nav-cta{display:none}
+@media(min-width:900px){.links{display:flex}.nav-cta{display:inline-flex}}
+@media(max-width:899px){.nav-cta{display:inline-flex;padding:10px 16px;font-size:.8rem}}
+@media(max-width:420px){.brand span{display:none}}
+
+/* HERO */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;padding:120px 0 80px;background:#000}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 30% 50%,rgba(10,10,10,.55) 0%,rgba(10,10,10,.88) 60%,#0A0A0A 100%),linear-gradient(to bottom,transparent 70%,var(--bg))}
+.hero .wrap{position:relative;z-index:2}
+.tag{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.16em;color:#ddd;padding:8px 16px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.05);backdrop-filter:blur(8px);margin-bottom:24px}
+h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.04;letter-spacing:-.035em;font-weight:800;max-width:860px}
+h1 em{font-style:normal;color:var(--red)}
+.hero p{color:#cfcfcf;font-size:clamp(1rem,2vw,1.25rem);max-width:560px;margin:22px 0 36px}
+.ctas{display:flex;flex-wrap:wrap;gap:14px}
+
+/* CATALOG */
+.head{margin-bottom:40px}
+.grid{display:grid;gap:24px}
+@media(min-width:800px){.grid{grid-template-columns:1fr 1fr}}
+.car{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s}
+.car:hover{transform:translateY(-6px);border-color:rgba(230,46,45,.5);box-shadow:0 24px 50px -20px rgba(0,0,0,.8)}
+.gal{position:relative;aspect-ratio:4/3;background:#0d0d0d;overflow:hidden}
+.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;transition:transform .6s}
+.car:hover .track img{transform:scale(1.03)}
+.status{position:absolute;top:14px;left:14px;z-index:2;background:rgba(10,10,10,.7);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.15);font-size:.72rem;font-weight:700;padding:6px 12px;border-radius:999px;display:flex;align-items:center;gap:7px}
+.status::before{content:"";width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.arr{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(10,10,10,.6);backdrop-filter:blur(8px);color:#fff;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .25s,background .25s}
+.gal:hover .arr{opacity:1}.arr:hover{background:var(--red)}
+.prev{left:12px}.next{right:12px}
+@media(hover:none){.arr{opacity:.9}}
+.dots{position:absolute;bottom:12px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.4);transition:.25s}
+.dots i.on{background:var(--red);width:18px;border-radius:4px}
+.info{padding:22px}
+.info h3{font-size:1.35rem;letter-spacing:-.01em}
+.specs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.specs span{font-size:.8rem;color:var(--mut);border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:#0f0f0f}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts .btn{flex:1 1 150px}
+
+/* FINANCE */
+.split{display:grid;gap:32px;align-items:center}
+@media(min-width:900px){.split{grid-template-columns:1fr 1fr;gap:56px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(22px,4vw,36px)}
+.checks{list-style:none;margin-top:24px;display:grid;gap:12px}
+.checks li{display:flex;gap:12px;align-items:flex-start;color:#ddd}
+.checks svg{color:var(--red);margin-top:3px}
+form{display:grid;gap:16px}
+label{font-size:.8rem;color:var(--mut);font-weight:600;display:grid;gap:6px}
+input,select{width:100%;background:#0A0A0A;border:1px solid var(--line);color:#fff;padding:13px 14px;border-radius:12px;font:inherit;font-size:.95rem;transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(230,46,45,.2)}
+.radio{display:flex;gap:10px}
+.radio label{flex:1;display:block}
+.radio input{display:none}
+.radio span{display:block;text-align:center;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;color:#ddd;transition:.2s;background:#0A0A0A}
+.radio input:checked+span{border-color:var(--red);background:rgba(230,46,45,.12);color:#fff}
+.row2{display:grid;gap:16px}
+@media(min-width:520px){.row2{grid-template-columns:1fr 1fr}}
+
+/* CONSIGN */
+.consign{background:radial-gradient(ellipse at 20% 0%,rgba(230,46,45,.18),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(230,46,45,.1),transparent 50%)}
+.glass{background:rgba(255,255,255,.04);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.12);border-radius:28px;padding:clamp(24px,5vw,56px);box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+.points{display:grid;gap:18px;margin-top:28px}
+.pt{display:flex;gap:16px;align-items:flex-start}
+.ico{flex:none;width:48px;height:48px;border-radius:14px;background:rgba(230,46,45,.14);border:1px solid rgba(230,46,45,.35);display:grid;place-items:center;color:var(--red)}
+.ico svg{width:24px;height:24px}
+.pt b{display:block}.pt small{color:var(--mut);font-size:.88rem}
+
+/* REVIEWS */
+.rev{display:grid;gap:20px}
+@media(min-width:800px){.rev{grid-template-columns:repeat(3,1fr)}}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:26px;transition:transform .3s,border-color .3s}
+.rv:hover{transform:translateY(-4px);border-color:#3a3a3a}
+.stars{color:#FFC107;letter-spacing:3px;font-size:1.1rem;margin-bottom:14px}
+.rv p{color:#ddd;font-size:.95rem}
+.who{display:flex;align-items:center;gap:12px;margin-top:20px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--red);display:grid;place-items:center;font-weight:800}
+.who small{color:var(--mut);display:block;font-size:.78rem}
+
+/* FOOTER */
+footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
+.map{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);min-height:320px;height:100%}
+.map iframe{width:100%;height:100%;min-height:340px;border:0;filter:grayscale(.6) invert(.92) contrast(.9)}
+.ct{display:grid;gap:16px;margin:26px 0}
+.ct div{display:flex;gap:14px;align-items:flex-start;color:#ddd}
+.ct svg{color:var(--red);margin-top:3px;width:1.3em;height:1.3em}
+.ct a:hover{color:var(--red)}
+.soc{display:flex;flex-wrap:wrap;gap:10px}
+.soc a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:.88rem;transition:.25s}
+.soc a:hover{transform:translateY(-2px);border-color:var(--red);background:rgba(230,46,45,.12)}
+.copy{text-align:center;color:#666;font-size:.8rem;margin-top:60px;padding-top:24px;border-top:1px solid var(--line)}
+
+.wa{position:fixed;right:18px;bottom:18px;z-index:60;width:60px;height:60px;border-radius:50%;background:#25D366;display:grid;place-items:center;box-shadow:0 10px 30px rgba(37,211,102,.45);transition:transform .25s}
+.wa:hover{transform:scale(1.1)}
+.wa svg{width:32px;height:32px;color:#fff}
+.wa::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #25D366;animation:pulse 2.4s infinite}
+@keyframes pulse{to{transform:scale(1.6);opacity:0}}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
+
+/* MOBILE */
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);cursor:pointer;place-items:center;flex:none}
+.burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:.3s;position:relative;content:""}
+.burger span::before{position:absolute;top:-6px}.burger span::after{position:absolute;top:6px}
+.burger[aria-expanded=true] span{background:transparent}
+.burger[aria-expanded=true] span::before{top:0;transform:rotate(45deg)}
+.burger[aria-expanded=true] span::after{top:0;transform:rotate(-45deg)}
+.menu{display:none;flex-direction:column;padding:8px 4% 20px;border-top:1px solid rgba(255,255,255,.08)}
+.menu.open{display:flex}
+.menu a{padding:16px 4px;font-weight:600;border-bottom:1px solid var(--line);color:#ddd}
+.menu a:active{color:var(--red)}
+@media(max-width:899px){
+ .burger{display:grid}
+ .nav-in{height:64px}
+ .nav-cta{margin-left:auto}
+}
+@media(min-width:900px){.menu,.menu.open{display:none}}
+@media(max-width:640px){
+ section{padding:56px 0}
+ .wrap{width:90%}
+ .hero{min-height:92svh;padding:100px 0 56px;align-items:flex-end}
+ .hero::before{background:linear-gradient(to bottom,rgba(10,10,10,.55),rgba(10,10,10,.85) 55%,#0A0A0A 100%)}
+ .tag{font-size:.62rem;letter-spacing:.1em;padding:7px 12px}
+ .ctas{flex-direction:column}.ctas .btn{width:100%;padding:16px}
+ .head{margin-bottom:28px}
+ .grid{gap:20px}
+ .gal{aspect-ratio:1/1}
+ .arr{opacity:.9;width:36px;height:36px}
+ .info{padding:18px}
+ .acts{flex-direction:column}.acts .btn{flex:none;width:100%;padding:14px}
+ input,select{font-size:16px;padding:14px}
+ form .btn{width:100%;padding:16px}
+ .glass{border-radius:22px;padding:22px 18px}
+ .panel{padding:20px 18px}
+ .split{gap:28px}
+ .map{min-height:260px}.map iframe{min-height:260px}
+ .soc a{flex:1 1 100%;justify-content:center;padding:14px}
+ .wa{width:56px;height:56px;right:14px;bottom:14px}
+ footer{padding:56px 0 90px}
+ .copy{margin-top:40px}
+}</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1-.2.3-.7.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.200.2-1.400-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2zm0 18.300c-1.500 0-3-.4-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.300 8.300 0 1 1 12 20.300z"/></symbol>
+  <symbol id="i-ig" viewBox="0 0 24 24"><path d="M12 2.2c3.200 0 3.600 0 4.800.1 3.300.1 4.800 1.700 4.900 4.900.1 1.300.1 1.600.1 4.800s0 3.6-.1 4.800c-.1 3.200-1.700 4.800-4.900 4.900-1.300.1-1.600.1-4.800.1s-3.600 0-4.800-.1c-3.300-.1-4.800-1.700-4.900-4.900C2.200 15.600 2.200 15.200 2.200 12s0-3.600.1-4.800C2.400 3.900 4 2.400 7.200 2.300 8.400 2.200 8.800 2.200 12 2.200zM12 0C8.700 0 8.300 0 7.100.1 2.700.3.300 2.700.1 7.100 0 8.300 0 8.700 0 12s0 3.700.1 4.900c.2 4.400 2.600 6.800 7 7C8.300 24 8.700 24 12 24s3.700 0 4.900-.1c4.400-.2 6.800-2.600 7-7 .1-1.200.1-1.600.1-4.900s0-3.700-.1-4.900c-.2-4.400-2.600-6.800-7-7C15.700 0 15.300 0 12 0zm0 5.800a6.200 6.200 0 1 0 0 12.400 6.200 6.200 0 0 0 0-12.400zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.400-11.800a1.400 1.400 0 1 0 0 2.900 1.400 1.400 0 0 0 0-2.900z"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path d="M24 12a12 12 0 1 0-13.900 11.900v-8.400H7.100V12h3V9.400c0-3 1.800-4.700 4.500-4.700 1.300 0 2.700.2 2.700.2v3h-1.500c-1.500 0-2 .9-2 1.900V12h3.400l-.5 3.500h-2.900v8.400A12 12 0 0 0 24 12z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.200 7 13 7 13s7-7.800 7-13a7 7 0 0 0-7-7zm0 9.500A2.500 2.500 0 1 1 12 6.500a2.500 2.500 0 0 1 0 5z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.600 10.800a15 15 0 0 0 6.600 6.600l2.200-2.200c.3-.3.700-.4 1-.2 1.100.4 2.300.6 3.600.6.600 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.500c.6 0 1 .4 1 1 0 1.300.2 2.500.6 3.600.1.300 0 .7-.2 1z"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15-5-5 1.400-1.400L10 14.200l7.600-7.600L19 8z"/></symbol>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M18 3v2L8 8H4a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1l1 6h3l-1-6 9 3v2h2V3zM21 9v4a2 2 0 0 0 0-4z"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M16 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zM8 11a3 3 0 1 0-3-3 3 3 0 0 0 3 3zm0 2c-2.300 0-7 1.200-7 3.500V19h14v-2.500C15 14.200 10.300 13 8 13zm8 0c-.3 0-.6 0-1 .1 1.200.8 2 1.900 2 3.400V19h6v-2.500c0-2.300-4.700-3.500-7-3.500z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 1 3 5v6c0 5.500 3.800 10.700 9 12 5.200-1.300 9-6.500 9-12V5zm-2 16-4-4 1.400-1.400L10 14.200l6.600-6.600L18 9z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M15.400 7.400 14 6l-6 6 6 6 1.400-1.400L10.800 12z"/></symbol>
+</svg>
+
+<nav>
+  <div class="wrap nav-in">
+    <a href="#top" class="brand" aria-label="Autos del Sur RC"><img src="LOGO.jpg" alt="Logo Autos del Sur RC" width="44" height="44"><span>Autos del Sur RC</span></a>
+    <div class="links">
+      <a href="#catalogo">Catálogo</a><a href="#financiacion">Financiación</a><a href="#consignaciones">Consignaciones</a><a href="#ubicacion">Ubicación</a>
+    </div>
+    <a class="btn btn-red btn-sm nav-cta" data-wa="Hola! Quiero hablar con un asesor de Autos del Sur RC." href="#" target="_blank" rel="noopener">Contactar Asesor</a><button class="burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span></button>
+  </div><div class="menu" id="menu"><a href="#catalogo">Catálogo</a><a href="#financiacion">Financiación</a><a href="#consignaciones">Consignaciones</a><a href="#ubicacion">Ubicación</a></div></nav>
+
+<header class="hero" id="top">
+  <img src="HERO.jpg" alt="Autos del Sur RC" fetchpriority="high" decoding="async">
+  <div class="wrap">
+    <span class="tag">GLEW • ZONA SUR • USADOS SELECCIONADOS Y 0KM</span>
+    <h1>Encontrá el auto ideal para tu <em>estilo de vida.</em></h1>
+    <p>Unidades seleccionadas, atención personalizada y opciones a tu medida en Glew.</p>
+    <div class="ctas">
+      <a href="#catalogo" class="btn btn-red">Ver Catálogo</a>
+      <a href="#financiacion" class="btn btn-ghost">Consultar Financiación</a>
+    </div>
+  </div>
+</header>
+
+<section id="catalogo">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Catálogo</span><h2>Unidades disponibles</h2><p class="lead">Cada unidad fue seleccionada y revisada. Deslizá las fotos y consultanos por la que te guste.</p></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="financiacion" style="background:#0d0d0d">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="eyebrow">Financiación</span>
+      <h2>Llevate tu próximo auto hoy.</h2>
+      <p class="lead">Armamos un plan a tu medida con anticipo y cuotas fijas o tasa preferencial, y tomamos tu usado en parte de pago.</p>
+      <ul class="checks">
+        <li><svg><use href="#i-ok"/></svg>Cuotas fijas o tasa preferencial</li>
+        <li><svg><use href="#i-ok"/></svg>Tomamos tu usado como parte de pago</li>
+        <li><svg><use href="#i-ok"/></svg>Asesoramiento personalizado y sin compromiso</li>
+      </ul>
+    </div>
+    <div class="panel reveal">
+      <form id="fFin">
+        <label>Nombre<input name="nombre" required placeholder="Tu nombre" autocomplete="name"></label>
+        <label>Auto de interés<select name="auto" id="selAuto"></select></label>
+        <div><label style="margin-bottom:6px">¿Entregás usado?</label>
+          <div class="radio"><label><input type="radio" name="usado" value="Sí"><span>Sí</span></label><label><input type="radio" name="usado" value="No" checked><span>No</span></label></div></div>
+        <label>Anticipo estimado<input name="anticipo" inputmode="numeric" placeholder="Ej: $3.000.000"></label>
+        <button class="btn btn-red" type="submit"><svg><use href="#i-wa"/></svg>Simular por WhatsApp</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="consignaciones" class="consign">
+  <div class="wrap">
+    <div class="glass reveal split">
+      <div>
+        <span class="eyebrow">Vendé tu auto sin vueltas</span>
+        <h2>¿Querés vender tu auto al mejor valor y sin riesgos?</h2>
+        <div class="points">
+          <div class="pt"><div class="ico"><svg><use href="#i-megaphone"/></svg></div><div><b>Publicación profesional</b><small>Difusión en redes con fotos de calidad.</small></div></div>
+          <div class="pt"><div class="ico"><svg><use href="#i-hand"/></svg></div><div><b>Nos encargamos de todo</b><small>Mostramos tu auto y negociamos por vos.</small></div></div>
+          <div class="pt"><div class="ico"><svg><use href="#i-shield"/></svg></div><div><b>Operación segura y transparente</b><small>Papeles y cobro en regla, sin sorpresas.</small></div></div>
+        </div>
+      </div>
+      <form id="fCons">
+        <label>Marca y modelo<input name="modelo" required placeholder="Ej: Ford Ka SE 1.5"></label>
+        <div class="row2">
+          <label>Año<input name="anio" inputmode="numeric" maxlength="4" required placeholder="2019"></label>
+          <label>Kilometraje<input name="km" inputmode="numeric" required placeholder="85.000"></label>
+        </div>
+        <label>Teléfono<input name="tel" type="tel" required placeholder="11 1234-5678" autocomplete="tel"></label>
+        <button class="btn btn-red" type="submit"><svg><use href="#i-wa"/></svg>Cotizar mi auto por WhatsApp</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="testimonios">
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Testimonios</span><h2>Clientes de Zona Sur que ya confiaron</h2></div>
+    <div class="rev">
+      <article class="rv reveal"><div class="stars" aria-label="5 estrellas">★★★★★</div><p>“Excelente atención en Glew. Todo muy transparente, me explicaron cada paso y salí con mi auto en pocos días. Súper recomendable.”</p><div class="who"><div class="av">M</div><div><b>Martín G.</b><small>Lomas de Zamora</small></div></div></article>
+      <article class="rv reveal"><div class="stars" aria-label="5 estrellas">★★★★★</div><p>“Rapidísimos con los papeles y la transferencia. Me tomaron mi usado como parte de pago y cerramos un plan de cuotas justo.”</p><div class="who"><div class="av">L</div><div><b>Lucía F.</b><small>Almirante Brown</small></div></div></article>
+      <article class="rv reveal"><div class="stars" aria-label="5 estrellas">★★★★★</div><p>“Les consigné mi auto y lo vendieron al valor que esperaba. Confianza total y comunicación constante en todo momento.”</p><div class="who"><div class="av">R</div><div><b>Ricardo S.</b><small>Burzaco</small></div></div></article>
+    </div>
+  </div>
+</section>
+
+<footer id="ubicacion">
+  <div class="wrap split">
+    <div class="map reveal"><iframe title="Mapa Autos del Sur RC" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=-34.8899014,-58.3773487&z=16&output=embed"></iframe></div>
+    <div class="reveal">
+      <span class="eyebrow">Ubicación y contacto</span>
+      <h2>Visitanos en Glew</h2>
+      <div class="ct">
+        <div><svg><use href="#i-pin"/></svg><span>Guido y Spano 291, Glew, Buenos Aires (1856)</span></div>
+        <div><svg><use href="#i-phone"/></svg><a href="https://wa.me/5491168161816" target="_blank" rel="noopener">+54 11 6816-1816</a></div>
+        <div><svg><use href="#i-mail"/></svg><a href="mailto:autosdelsurrc@gmail.com">autosdelsurrc@gmail.com</a></div>
+      </div>
+      <div class="soc">
+        <a href="https://www.instagram.com/autosdelsurrc/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=61565098755061" target="_blank" rel="noopener"><svg><use href="#i-fb"/></svg>Facebook</a>
+        <a href="https://www.google.com/maps/place/Guido+Spano+291,+B1856+Glew,+Provincia+de+Buenos+Aires/@-34.8899014,-58.3799236,17z/" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg>Cómo llegar</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap copy">© <span id="yr"></span> Autos del Sur RC · Glew, Provincia de Buenos Aires</div>
+</footer>
+
+<a class="wa" data-wa="Hola! Quiero hacer una consulta a Autos del Sur RC." href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a>
+
+<script>
+const PHONE="5491168161816";
+const waUrl=t=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
+
+/* CATÁLOGO: editá nombre, año, km y transmisión acá. */
+const CARS=[
+ {folder:"KA",name:"Ford Ka — completar versión",year:"Año",km:"Km",trans:"Transmisión",imgs:["SaveClip.App_705102589_17928660717315279_1605940114062470969_n.jpg","SaveClip.App_705230109_17928660729315279_6226664236543291402_n.jpg","SaveClip.App_706517871_17928660696315279_8825428410920488467_n.jpg","SaveClip.App_706744848_17928660741315279_3345196487515038284_n.jpg"]},
+ {folder:"PEUGEOT",name:"Peugeot — completar modelo",year:"Año",km:"Km",trans:"Transmisión",imgs:["SaveClip.App_701488729_17927836716315279_5174180289226677444_n.jpg","SaveClip.App_701488729_17927836746315279_2986185518876223290_n.jpg","SaveClip.App_702265741_17927836734315279_4182445438228403101_n.jpg","SaveClip.App_702991382_17927836725315279_7138957861733285097_n.jpg"]},
+ {folder:"SURAN",name:"Volkswagen Suran — completar versión",year:"Año",km:"Km",trans:"Transmisión",imgs:["SaveClip.App_696836180_17927174427315279_9118937195211188074_n.jpg","SaveClip.App_698389355_17927174445315279_1429812467292605349_n.jpg","SaveClip.App_699761506_17927174436315279_4877318079968837119_n.jpg","SaveClip.App_700087295_17927174409315279_3205504035620365818_n.jpg"]},
+ {folder:"HONDA",name:"Honda CBR 600F — completar año",year:"Año",km:"Km",trans:"Manual",imgs:["SaveClip.App_713443488_17930596272315279_6794327259291924249_n.jpg","SaveClip.App_714823955_17930694828315279_4194203843163884010_n.jpg"]}
+ /* Para sumar la BMW GS: {folder:"BMW GS",name:"BMW GS",year:"Año",km:"Km",trans:"Manual",imgs:["SaveClip.App_713123847_17930694837315279_4325595808543508014_n.jpg","SaveClip.App_714912295_17930694870315279_1410465944822524866_n.jpg","SaveClip.App_715059875_17930694819315279_2313659774617555774_n.jpg"]} */
+];
+
+const chev='<svg><use href="#i-chev"/></svg>';
+const grid=document.getElementById("grid"),sel=document.getElementById("selAuto");
+CARS.forEach((c,i)=>{
+  const el=document.createElement("article");el.className="car reveal";
+  el.innerHTML=`<div class="gal"><span class="status">Disponible</span>
+    <div class="track">${c.imgs.map((f,k)=>`<img src="${encodeURI(c.folder+"/"+f)}" alt="${c.name} foto ${k+1}" loading="lazy" decoding="async">`).join("")}</div>
+    <button class="arr prev" aria-label="Anterior">${chev}</button><button class="arr next" aria-label="Siguiente" style="transform:translateY(-50%) scaleX(-1)">${chev}</button>
+    <div class="dots">${c.imgs.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div></div>
+    <div class="info"><h3>${c.name}</h3>
+    <div class="specs"><span>📅 ${c.year}</span><span>🛣️ ${c.km}</span><span>⚙️ ${c.trans}</span></div>
+    <div class="acts"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="${waUrl(`Hola! Quiero consultar por esta unidad: ${c.name}. ¿Sigue disponible?`)}">Consultar por esta unidad</a>
+    <a class="btn btn-ghost btn-sm" href="#financiacion" data-fin="${i}">Ver Financiación</a></div></div>`;
+  grid.appendChild(el);
+  const tr=el.querySelector(".track"),dots=el.querySelectorAll(".dots i");
+  const go=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:"smooth"});
+  el.querySelector(".prev").onclick=()=>go(-1);el.querySelector(".next").onclick=()=>go(1);
+  tr.addEventListener("scroll",()=>{const n=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach((d,k)=>d.classList.toggle("on",k===n))},{passive:true});
+  el.querySelector("[data-fin]").onclick=()=>{sel.value=c.name};
+  sel.add(new Option(c.name,c.name));
+});
+sel.add(new Option("Otro / Quiero que me asesoren","Otro / a definir"));
+
+document.querySelectorAll("[data-wa]").forEach(a=>a.href=waUrl(a.dataset.wa));
+
+fFin.onsubmit=e=>{e.preventDefault();const f=new FormData(fFin);
+ window.open(waUrl(`Hola! Quiero simular una financiación.\n• Nombre: ${f.get("nombre")}\n• Auto de interés: ${f.get("auto")}\n• Entrego usado: ${f.get("usado")}\n• Anticipo estimado: ${f.get("anticipo")||"A definir"}`),"_blank")};
+fCons.onsubmit=e=>{e.preventDefault();const f=new FormData(fCons);
+ window.open(waUrl(`Hola! Quiero cotizar mi auto para consignación.\n• Marca y modelo: ${f.get("modelo")}\n• Año: ${f.get("anio")}\n• Kilometraje: ${f.get("km")}\n• Teléfono: ${f.get("tel")}`),"_blank")};
+
+burger.onclick=()=>{const o=menu.classList.toggle("open");burger.setAttribute("aria-expanded",o)};menu.querySelectorAll("a").forEach(a=>a.onclick=()=>{menu.classList.remove("open");burger.setAttribute("aria-expanded","false")});
+yr.textContent=new Date().getFullYear();
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
+
+
+
