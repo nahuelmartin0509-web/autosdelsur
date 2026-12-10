@@ -152,6 +152,28 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .slide img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
 .slide.p::before{content:"";position:absolute;inset:-20px;background:var(--bg) center/cover;filter:blur(22px) brightness(.45)}
 .slide.p img{object-fit:contain}
+
+/* FINANCIACION scroll de planes */
+.plans-wrap{margin-bottom:36px}
+.plans{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 8px;outline:none}
+.plans::-webkit-scrollbar{display:none}
+.plan{flex:0 0 min(86%,360px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s}
+.plan:hover{transform:translateY(-4px);border-color:rgba(230,46,45,.5)}
+.plan-img{aspect-ratio:4/5;background:#0d0d0d;display:grid;place-items:center;overflow:hidden}
+.plan-img img{width:100%;height:100%;object-fit:contain;background:#0d0d0d}
+.plan-art{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 30% 20%,rgba(230,46,45,.35),transparent 60%),linear-gradient(160deg,#1c1c1c,#0f0f0f)}
+.plan-art .n{font-size:3.4rem;font-weight:800;color:var(--red);line-height:1}
+.plan-art b{font-size:1.3rem;letter-spacing:-.01em}
+.plan-body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.plan-body h3{font-size:1.1rem}.plan-body p{color:var(--mut);font-size:.88rem}
+.plan-body .btn{margin-top:auto}
+.plans-nav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:14px}
+.arr2{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:#fff;font-size:1.4rem;cursor:pointer;transition:.25s}
+.arr2:hover{background:var(--red);border-color:var(--red)}
+.pdots{display:flex;gap:6px}.pdots i{width:6px;height:6px;border-radius:50%;background:#444;transition:.25s}.pdots i.on{background:var(--red);width:18px;border-radius:4px}
+.fin-form{max-width:640px;margin-inline:auto}
+.fin-form h3{margin-bottom:18px;font-size:1.25rem}
+@media(min-width:1000px){.plan{flex-basis:calc((100% - 36px)/3)}}
 /* CATALOGO 4 columnas */
 @media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
@@ -250,19 +272,17 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 </section>
 
 <section id="financiacion" style="background:#0d0d0d">
-  <div class="wrap split">
-    <div class="reveal">
-      <span class="eyebrow">Financiación</span>
-      <h2>Llevate tu próximo auto hoy.</h2>
-      <p class="lead">Armamos un plan a tu medida con anticipo y cuotas fijas o tasa preferencial, y tomamos tu usado en parte de pago.</p>
-      <ul class="checks">
-        <li><svg><use href="#i-ok"/></svg>Cuotas fijas o tasa preferencial</li>
-        <li><svg><use href="#i-ok"/></svg>Tomamos tu usado como parte de pago</li>
-        <li><svg><use href="#i-ok"/></svg>Asesoramiento personalizado y sin compromiso</li>
-      </ul>
+  <div class="wrap">
+    <div class="head reveal"><span class="eyebrow">Financiación</span><h2>Llevate tu próximo auto hoy.</h2>
+      <p class="lead">Armamos un plan a tu medida con anticipo y cuotas fijas o tasa preferencial, y tomamos tu usado en parte de pago. Deslizá, elegí el que más te sirve y consultanos.</p></div>
+    <div class="plans-wrap reveal">
+      <div class="plans" id="plans" tabindex="0" aria-label="Planes de financiación"></div>
+      <div class="plans-nav"><button class="arr2" id="pPrev" aria-label="Anterior">‹</button><div class="pdots" id="pDots"></div><button class="arr2" id="pNext" aria-label="Siguiente">›</button></div>
     </div>
-    <div class="panel reveal">
+    <div class="panel fin-form reveal" id="finForm">
+      <h3>Pre-consulta de financiación</h3>
       <form id="fFin">
+        <label>Plan de financiación<select name="plan" id="selPlan"></select></label>
         <label>Nombre<input name="nombre" required placeholder="Tu nombre" autocomplete="name"></label>
         <label>Auto de interés<select name="auto" id="selAuto"></select></label>
         <div><label style="margin-bottom:6px">¿Entregás usado?</label>
@@ -389,12 +409,32 @@ function render(){
 }
 CARS.forEach(c=>sel.add(new Option(c.name,c.name)));
 more.onclick=render;
+/* PLANES DE FINANCIACIÓN: poné el nombre de la imagen en "img" (carpeta FINANCIACIÓN). Sin imagen se muestra un diseño automático. */
+const PLANS=[
+ {title:"Cuotas fijas",desc:"Anticipo y cuotas fijas en pesos, sin sorpresas.",img:""},
+ {title:"Tasa preferencial",desc:"Tasa especial para unidades seleccionadas.",img:""},
+ {title:"Tu usado como parte de pago",desc:"Tomamos tu usado y lo usamos como anticipo.",img:""}
+];
+const plansEl=document.getElementById("plans"),selPlan=document.getElementById("selPlan"),pDots=document.getElementById("pDots");
+PLANS.forEach((p,i)=>{
+  const a=document.createElement("article");a.className="plan";
+  a.innerHTML=`<div class="plan-img">${p.img?`<img src="${encodeURI("FINANCIACIÓN/"+p.img)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`:`<div class="plan-art"><span class="n">0${i+1}</span><b>${p.title}</b></div>`}</div>
+  <div class="plan-body"><h3>${p.title}</h3><p>${p.desc}</p><button class="btn btn-red btn-sm" type="button">Elegir este plan</button></div>`;
+  a.querySelector("button").onclick=()=>{selPlan.value=p.title;document.getElementById("finForm").scrollIntoView({behavior:"smooth",block:"center"})};
+  plansEl.appendChild(a);selPlan.add(new Option(p.title,p.title));pDots.appendChild(document.createElement("i"));
+});
+selPlan.add(new Option("No sé cuál, quiero asesoramiento","A definir"));
+const pd=pDots.children,pStep=()=>plansEl.firstElementChild.getBoundingClientRect().width+18;
+const pUpd=()=>{const n=Math.round(plansEl.scrollLeft/pStep());[...pd].forEach((d,k)=>d.classList.toggle("on",k===n))};
+plansEl.addEventListener("scroll",pUpd,{passive:true});pUpd();
+document.getElementById("pPrev").onclick=()=>plansEl.scrollBy({left:-pStep(),behavior:"smooth"});
+document.getElementById("pNext").onclick=()=>plansEl.scrollBy({left:pStep(),behavior:"smooth"});
 sel.add(new Option("Otro / Quiero que me asesoren","Otro / a definir"));
 
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=waUrl(a.dataset.wa));
 
 fFin.onsubmit=e=>{e.preventDefault();const f=new FormData(fFin);
- window.open(waUrl(`Hola! Quiero simular una financiación.\n• Nombre: ${f.get("nombre")}\n• Auto de interés: ${f.get("auto")}\n• Entrego usado: ${f.get("usado")}\n• Anticipo estimado: ${f.get("anticipo")||"A definir"}`),"_blank")};
+ window.open(waUrl(`Hola! Quiero simular una financiación.\n• Nombre: ${f.get("nombre")}\n• Plan: ${f.get("plan")}\n• Auto de interés: ${f.get("auto")}\n• Entrego usado: ${f.get("usado")}\n• Anticipo estimado: ${f.get("anticipo")||"A definir"}`),"_blank")};
 fCons.onsubmit=e=>{e.preventDefault();const f=new FormData(fCons);
  window.open(waUrl(`Hola! Quiero cotizar mi auto para consignación.\n• Marca y modelo: ${f.get("modelo")}\n• Año: ${f.get("anio")}\n• Kilometraje: ${f.get("km")}\n• Teléfono: ${f.get("tel")}`),"_blank")};
 
