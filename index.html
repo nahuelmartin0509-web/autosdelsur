@@ -146,6 +146,12 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
 
 
+
+/* Imágenes: sin recortes */
+.slide{flex:0 0 100%;height:100%;position:relative;scroll-snap-align:center;overflow:hidden;background:#0d0d0d}
+.slide img{position:relative;z-index:1;width:100%;height:100%;object-fit:cover}
+.slide.p::before{content:"";position:absolute;inset:-20px;background:var(--bg) center/cover;filter:blur(22px) brightness(.45)}
+.slide.p img{object-fit:contain}
 /* CATALOGO 4 columnas */
 @media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
@@ -347,6 +353,9 @@ const CARS=[
  {"folder":"YAMAHA R3","name":"Yamaha R3","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.13 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.13 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.13 AM.jpeg"]},
  {"folder":"CUATRICICLO YAMAHA","name":"Cuatriciclo Yamaha","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.08 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.08 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.09 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.09 AM.jpeg"]}
 ];
+/* Foto principal (índice) para que se vea el auto por fuera */
+const FIRST={"FIAT SIENA":9,"FORD RANGER":5,"RENAULT KANGOO":2,"SURAN":1,"TOYOTA HILUX":3};
+CARS.forEach(c=>{const i=FIRST[c.folder];if(i!=null){c.imgs.unshift(c.imgs.splice(i,1)[0])}});
 const PAGE=8;let shown=0;
 const chev='<svg><use href="#i-chev"/></svg>';
 const grid=document.getElementById("grid"),sel=document.getElementById("selAuto"),more=document.getElementById("more");
@@ -355,7 +364,7 @@ function card(c){
   const el=document.createElement("article");el.className="car reveal";
   const specs=c.specs.length?c.specs:["Consultá año y km"];
   el.innerHTML=`<div class="gal"><span class="status">Disponible</span>
-    <div class="track">${c.imgs.map((f,k)=>`<img src="${encodeURI("CATALOGO/"+c.folder+"/"+f)}" alt="${esc(c.name)} foto ${k+1}" loading="lazy" decoding="async">`).join("")}</div>
+    <div class="track">${c.imgs.map((f,k)=>`<div class="slide"><img src="${encodeURI("CATALOGO/"+c.folder+"/"+f)}" alt="${esc(c.name)} foto ${k+1}" loading="lazy" decoding="async"></div>`).join("")}</div>
     ${c.imgs.length>1?`<button class="arr prev" aria-label="Anterior">${chev}</button><button class="arr next" aria-label="Siguiente" style="transform:translateY(-50%) scaleX(-1)">${chev}</button>
     <div class="dots">${c.imgs.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>`:""}</div>
     <div class="info"><h3>${c.name}</h3>
@@ -363,6 +372,7 @@ function card(c){
     ${c.desc?`<details class="det"><summary>Ver detalles</summary><p>${c.desc}</p></details>`:""}
     <div class="acts"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="${waUrl(`Hola! Quiero consultar por esta unidad: ${c.name}. ¿Sigue disponible?`)}">Consultar por esta unidad</a>
     <a class="btn btn-ghost btn-sm" href="#financiacion" data-fin>Ver Financiación</a></div></div>`;
+  el.querySelectorAll(".slide img").forEach(im=>{const fit=()=>{if(im.naturalHeight>im.naturalWidth){const s=im.parentNode;s.classList.add("p");s.style.setProperty("--bg",`url("${im.getAttribute("src")}")`)}};im.complete&&im.naturalWidth?fit():im.addEventListener("load",fit,{once:true})});
   const tr=el.querySelector(".track"),dots=el.querySelectorAll(".dots i");
   if(c.imgs.length>1){
     const go=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:"smooth"});
