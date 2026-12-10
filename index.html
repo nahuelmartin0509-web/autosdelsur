@@ -227,7 +227,26 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
  .wa{width:56px;height:56px;right:14px;bottom:14px}
  footer{padding:56px 0 90px}
  .copy{margin-top:40px}
-}</style>
+}
+/* MOVIL: catalogo de 2 en 2 */
+@media(max-width:799px){
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ .car{border-radius:14px}
+ .gal{aspect-ratio:3/4}
+ .status{top:8px;left:8px;font-size:.6rem;padding:4px 8px}
+ .arr{width:28px;height:28px;opacity:.85}.prev{left:6px}.next{right:6px}
+ .arr svg{width:14px;height:14px}
+ .dots{bottom:7px;gap:4px}.dots i{width:4px;height:4px}.dots i.on{width:12px}
+ .info{padding:10px}
+ .info h3{font-size:.88rem;line-height:1.25}
+ .specs{gap:4px;margin:8px 0 10px}
+ .specs span{font-size:.62rem;padding:3px 7px}
+ .det{font-size:.75rem;margin:-2px 0 10px}
+ .acts{gap:6px}
+ .acts .btn{padding:10px 6px;font-size:.7rem;line-height:1.2;text-align:center;border-radius:12px}
+ .morewrap .btn{width:100%}
+}
+</style>
 </head>
 <body>
 
@@ -342,7 +361,7 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
       <div class="ct">
         <div><svg><use href="#i-pin"/></svg><span>Guido y Spano 291, Glew, Buenos Aires (1856)</span></div>
         <div><svg><use href="#i-phone"/></svg><a href="https://wa.me/5491168161816" target="_blank" rel="noopener">+54 11 6816-1816</a></div>
-        <div><svg><use href="#i-mail"/></svg><a href="mailto:autosdelsurrc@gmail.com">autosdelsurrc@gmail.com</a></div>
+        <div><svg><use href="#i-mail"/></svg><a href="mailto:catrielbenjamin@gmail.com">catrielbenjamin@gmail.com</a></div>
       </div>
       <div class="soc">
         <a href="https://www.instagram.com/autosdelsurrc/" target="_blank" rel="noopener"><svg><use href="#i-ig"/></svg>Instagram</a>
@@ -379,7 +398,7 @@ const CARS=[
 /* Foto principal (índice) para que se vea el auto por fuera */
 const FIRST={"FIAT SIENA":9,"FORD RANGER":5,"RENAULT KANGOO":2,"SURAN":1,"TOYOTA HILUX":3};
 CARS.forEach(c=>{const i=FIRST[c.folder];if(i!=null){c.imgs.unshift(c.imgs.splice(i,1)[0])}});
-const PAGE=8;let shown=0;
+const PAGE=matchMedia("(max-width:799px)").matches?6:8;let shown=0;
 const chev='<svg><use href="#i-chev"/></svg>';
 const grid=document.getElementById("grid"),sel=document.getElementById("selAuto"),more=document.getElementById("more");
 const esc=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
