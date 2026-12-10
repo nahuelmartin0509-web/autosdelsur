@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es-AR">
 <head>
 <meta charset="UTF-8">
@@ -145,6 +145,17 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.reveal{opacity:1;transform:none}}
 
+
+/* CATALOGO 4 columnas */
+@media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
+.car{display:flex;flex-direction:column}.info{display:flex;flex-direction:column;flex:1}.acts{margin-top:auto}
+.det{margin:-6px 0 16px;font-size:.85rem;color:var(--mut)}
+.det summary{cursor:pointer;color:#fff;font-weight:600;list-style:none}
+.det summary::after{content:" +";color:var(--red)}.det[open] summary::after{content:" −"}
+.det p{margin-top:8px}
+.morewrap{text-align:center;margin-top:36px}
+.morewrap .btn[hidden]{display:none}
 /* MOBILE */
 .burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);cursor:pointer;place-items:center;flex:none}
 .burger span,.burger span::before,.burger span::after{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:.3s;position:relative;content:""}
@@ -228,7 +239,7 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 <section id="catalogo">
   <div class="wrap">
     <div class="head reveal"><span class="eyebrow">Catálogo</span><h2>Unidades disponibles</h2><p class="lead">Cada unidad fue seleccionada y revisada. Deslizá las fotos y consultanos por la que te guste.</p></div>
-    <div class="grid" id="grid"></div>
+    <div class="grid" id="grid"></div><div class="morewrap"><button class="btn btn-ghost" id="more" hidden>Ver más unidades</button></div>
   </div>
 </section>
 
@@ -320,35 +331,54 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 const PHONE="5491168161816";
 const waUrl=t=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
 
-/* CATÁLOGO: editá nombre, año, km y transmisión acá. */
+/* CATÁLOGO: cada objeto es una tarjeta. Editá name, specs (chips) y desc (detalles). Las fotos salen de CATALOGO/<folder>/ */
 const CARS=[
- {folder:"KA",name:"Ford Ka — completar versión",year:"Año",km:"Km",trans:"Transmisión",imgs:["SaveClip.App_705102589_17928660717315279_1605940114062470969_n.jpg","SaveClip.App_705230109_17928660729315279_6226664236543291402_n.jpg","SaveClip.App_706517871_17928660696315279_8825428410920488467_n.jpg","SaveClip.App_706744848_17928660741315279_3345196487515038284_n.jpg"]},
- {folder:"PEUGEOT",name:"Peugeot — completar modelo",year:"Año",km:"Km",trans:"Transmisión",imgs:["SaveClip.App_701488729_17927836716315279_5174180289226677444_n.jpg","SaveClip.App_701488729_17927836746315279_2986185518876223290_n.jpg","SaveClip.App_702265741_17927836734315279_4182445438228403101_n.jpg","SaveClip.App_702991382_17927836725315279_7138957861733285097_n.jpg"]},
- {folder:"SURAN",name:"Volkswagen Suran — completar versión",year:"Año",km:"Km",trans:"Transmisión",imgs:["SaveClip.App_696836180_17927174427315279_9118937195211188074_n.jpg","SaveClip.App_698389355_17927174445315279_1429812467292605349_n.jpg","SaveClip.App_699761506_17927174436315279_4877318079968837119_n.jpg","SaveClip.App_700087295_17927174409315279_3205504035620365818_n.jpg"]},
- {folder:"HONDA",name:"Honda CBR 600F — completar año",year:"Año",km:"Km",trans:"Manual",imgs:["SaveClip.App_713443488_17930596272315279_6794327259291924249_n.jpg","SaveClip.App_714823955_17930694828315279_4194203843163884010_n.jpg"]}
- /* Para sumar la BMW GS: {folder:"BMW GS",name:"BMW GS",year:"Año",km:"Km",trans:"Manual",imgs:["SaveClip.App_713123847_17930694837315279_4325595808543508014_n.jpg","SaveClip.App_714912295_17930694870315279_1410465944822524866_n.jpg","SaveClip.App_715059875_17930694819315279_2313659774617555774_n.jpg"]} */
+ {"folder":"CITROEN C4","name":"Citroën C4 Picasso","specs":["2018","128.000 km","HDi 115cv · Manual 6ta"],"desc":"Súper económica, excelente autonomía. Full equipamiento: climatizador automático bizona, cierre centralizado en movimiento, techo de vidrio completo, asientos con masajeadores, apoyapiés eléctrico para acompañante, apertura y cierre de baúl eléctrico, velocidad crucero, computadora de a bordo, CarPlay / Android Auto, GPS integrado, sensor de estacionamiento, cámara de marcha atrás, pantallas configurables y mucho más. Impecable estado.","imgs":["WhatsApp Image 2026-12-08 at 7.18.15 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM (3).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM (4).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM (3).jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.17 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.17 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.17 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.20 PM.jpeg"]},
+ {"folder":"FIAT PALIO","name":"Fiat Palio Fire 1.4 Top Pack","specs":["2012","146.000 km","Nafta 1.4"],"desc":"Top pack eléctrico: aire acondicionado, dirección asistida, levantacristales eléctricos y cierre centralizado.","imgs":["WhatsApp Image 2026-12-08 at 7.16.56 PM.jpeg","WhatsApp Image 2026-12-08 at 7.16.57 PM.jpeg","WhatsApp Image 2026-12-08 at 7.17.03 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.12 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.13 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.13 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.13 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.14 PM.jpeg"]},
+ {"folder":"FIAT SIENA","name":"Fiat Siena","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.44.44 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.45 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.44.45 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.46 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM (3).jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (3).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (4).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.52 AM.jpeg"]},
+ {"folder":"FIAT FIORINO","name":"Fiat Fiorino","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.45.33 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM (3).jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.36 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.36 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.37 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.41 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.42 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.44 AM.jpeg"]},
+ {"folder":"RENAULT KWID","name":"Renault Kwid","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.45.44 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.44 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.45 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.45 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.45.45 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.46 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.47 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.51 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.52 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.07 AM.jpeg"]},
+ {"folder":"RENAULT KANGOO","name":"Renault Kangoo","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.44.54 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.15 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.16 AM.jpeg"]},
+ {"folder":"FORD RANGER","name":"Ford Ranger","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.10 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.10 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.10 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.11 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.11 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.11 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.12 AM.jpeg"]},
+ {"folder":"FORD TERRITORY","name":"Ford Territory","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.12 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.12 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.12 AM.jpeg"]},
+ {"folder":"TOYOTA HILUX","name":"Toyota Hilux","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.30 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.30 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.31 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.31 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.31 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.33 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.33 AM.jpeg"]},
+ {"folder":"SURAN","name":"Suran","specs":[],"desc":"","imgs":["SaveClip.App_696836180_17927174427315279_9118937195211188074_n.jpg","SaveClip.App_698389355_17927174445315279_1429812467292605349_n.jpg","SaveClip.App_699761506_17927174436315279_4877318079968837119_n.jpg","SaveClip.App_700087295_17927174409315279_3205504035620365818_n.jpg"]},
+ {"folder":"HONDA","name":"Honda CBR 600F","specs":[],"desc":"","imgs":["SaveClip.App_713443488_17930596272315279_6794327259291924249_n.jpg","SaveClip.App_714823955_17930694828315279_4194203843163884010_n.jpg"]},
+ {"folder":"YAMAHA R3","name":"Yamaha R3","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.13 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.13 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.13 AM.jpeg"]},
+ {"folder":"CUATRICICLO YAMAHA","name":"Cuatriciclo Yamaha","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.08 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.08 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.09 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.09 AM.jpeg"]}
 ];
-
+const PAGE=8;let shown=0;
 const chev='<svg><use href="#i-chev"/></svg>';
-const grid=document.getElementById("grid"),sel=document.getElementById("selAuto");
-CARS.forEach((c,i)=>{
+const grid=document.getElementById("grid"),sel=document.getElementById("selAuto"),more=document.getElementById("more");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+function card(c){
   const el=document.createElement("article");el.className="car reveal";
+  const specs=c.specs.length?c.specs:["Consultá año y km"];
   el.innerHTML=`<div class="gal"><span class="status">Disponible</span>
-    <div class="track">${c.imgs.map((f,k)=>`<img src="${encodeURI(c.folder+"/"+f)}" alt="${c.name} foto ${k+1}" loading="lazy" decoding="async">`).join("")}</div>
-    <button class="arr prev" aria-label="Anterior">${chev}</button><button class="arr next" aria-label="Siguiente" style="transform:translateY(-50%) scaleX(-1)">${chev}</button>
-    <div class="dots">${c.imgs.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div></div>
+    <div class="track">${c.imgs.map((f,k)=>`<img src="${encodeURI("CATALOGO/"+c.folder+"/"+f)}" alt="${esc(c.name)} foto ${k+1}" loading="lazy" decoding="async">`).join("")}</div>
+    ${c.imgs.length>1?`<button class="arr prev" aria-label="Anterior">${chev}</button><button class="arr next" aria-label="Siguiente" style="transform:translateY(-50%) scaleX(-1)">${chev}</button>
+    <div class="dots">${c.imgs.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>`:""}</div>
     <div class="info"><h3>${c.name}</h3>
-    <div class="specs"><span>📅 ${c.year}</span><span>🛣️ ${c.km}</span><span>⚙️ ${c.trans}</span></div>
+    <div class="specs">${specs.map(s=>`<span>${s}</span>`).join("")}</div>
+    ${c.desc?`<details class="det"><summary>Ver detalles</summary><p>${c.desc}</p></details>`:""}
     <div class="acts"><a class="btn btn-red btn-sm" target="_blank" rel="noopener" href="${waUrl(`Hola! Quiero consultar por esta unidad: ${c.name}. ¿Sigue disponible?`)}">Consultar por esta unidad</a>
-    <a class="btn btn-ghost btn-sm" href="#financiacion" data-fin="${i}">Ver Financiación</a></div></div>`;
-  grid.appendChild(el);
+    <a class="btn btn-ghost btn-sm" href="#financiacion" data-fin>Ver Financiación</a></div></div>`;
   const tr=el.querySelector(".track"),dots=el.querySelectorAll(".dots i");
-  const go=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:"smooth"});
-  el.querySelector(".prev").onclick=()=>go(-1);el.querySelector(".next").onclick=()=>go(1);
-  tr.addEventListener("scroll",()=>{const n=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach((d,k)=>d.classList.toggle("on",k===n))},{passive:true});
+  if(c.imgs.length>1){
+    const go=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:"smooth"});
+    el.querySelector(".prev").onclick=()=>go(-1);el.querySelector(".next").onclick=()=>go(1);
+    tr.addEventListener("scroll",()=>{const n=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach((d,k)=>d.classList.toggle("on",k===n))},{passive:true});
+  }
   el.querySelector("[data-fin]").onclick=()=>{sel.value=c.name};
-  sel.add(new Option(c.name,c.name));
-});
+  return el;
+}
+function render(){
+  CARS.slice(shown,shown+PAGE).forEach(c=>{const el=card(c);grid.appendChild(el);io.observe(el)});
+  shown=Math.min(shown+PAGE,CARS.length);
+  more.hidden=shown>=CARS.length;
+}
+CARS.forEach(c=>sel.add(new Option(c.name,c.name)));
+more.onclick=render;
 sel.add(new Option("Otro / Quiero que me asesoren","Otro / a definir"));
 
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=waUrl(a.dataset.wa));
@@ -360,11 +390,10 @@ fCons.onsubmit=e=>{e.preventDefault();const f=new FormData(fCons);
 
 burger.onclick=()=>{const o=menu.classList.toggle("open");burger.setAttribute("aria-expanded",o)};menu.querySelectorAll("a").forEach(a=>a.onclick=()=>{menu.classList.remove("open");burger.setAttribute("aria-expanded","false")});
 yr.textContent=new Date().getFullYear();
-const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});
-document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+var io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));render();
 </script>
 </body>
 </html>
-
 
 
