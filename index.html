@@ -201,6 +201,7 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .price{font-size:1.35rem;font-weight:800;color:#fff;margin:6px 0 0;letter-spacing:-.02em}
 .price:empty{display:none}
 @media(max-width:799px){.price{font-size:1rem;margin-top:3px}}
+.srow.cuota{background:rgba(230,46,45,.12);border-color:var(--red)}.srow.cuota b{font-size:1.3rem}
 /* CATALOGO 4 columnas */
 @media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
@@ -332,6 +333,7 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
         <label>Auto a financiar<select name="auto" id="selAuto"></select></label>
         <label>Nombre<input name="nombre" required placeholder="Tu nombre" autocomplete="name"></label>
         <label>Monto a financiar<input name="monto" id="monto" inputmode="numeric" required placeholder="Ej: 8.000.000"></label>
+        <label>Cantidad de cuotas<select name="cuotas" id="selCuotas"><option value="12">12 cuotas</option><option value="18">18 cuotas</option><option value="24">24 cuotas</option><option value="36">36 cuotas</option><option value="48">48 cuotas</option></select></label>
         <p class="err" id="simErr" hidden></p>
         <button class="btn btn-red" type="submit">Simular financiación</button>
       </form>
@@ -495,13 +497,13 @@ fFin.onsubmit=e=>{
   if(!monto){simErr.textContent="Ingresá el monto que querés financiar.";simErr.hidden=false;return}
   if(p.max&&monto>p.max){simErr.textContent=`El monto máximo para ${p.title} es ${money(p.max)}.`;simErr.hidden=false;return}
   const neto=monto*(1-p.fee)-(p.extra||0);
-  let rows="",txt="";
+  const n=Number(f.get("cuotas"));let rows="",txt="";
   if(p.factors){
-    TERMS.forEach(n=>{const fx=p.factors[n];
-      if(fx){const c=monto/1e6*fx;rows+=`<div class="srow"><span>${n} cuotas</span><b>${money(c)}</b></div>`;txt+=`\n   - ${n} cuotas de ${money(c)}`}
-      else rows+=`<div class="srow off"><span>${n} cuotas</span><b>No disponible</b></div>`});
+    const fx=p.factors[n];
+    if(!fx){simErr.textContent=`${p.title} no ofrece ${n} cuotas. Elegí otro plazo (${Object.keys(p.factors).join(", ")}).`;simErr.hidden=false;return}
+    const c=monto/1e6*fx;rows=`<div class="srow cuota"><span>${n} cuotas de</span><b>${money(c)}</b></div>`;txt=`\n   - ${n} cuotas de ${money(c)}`;
   }else{
-    rows=`<div class="srow off"><span>Cuotas</span><b>Las confirma un asesor</b></div>`;txt="\n   - Cuotas a confirmar por el asesor";
+    rows=`<div class="srow off"><span>${n} cuotas</span><b>Las confirma un asesor</b></div>`;txt=`\n   - ${n} cuotas (valor a confirmar por el asesor)`;
   }
   simBody.innerHTML=`<div class="srow head"><span>Monto a financiar</span><b>${money(monto)}</b></div>${rows}
    <div class="srow net"><span>${p.feeLabel} ${p.fee*100}%${p.extra?` + ${p.extraLabel.toLowerCase()}`:""}</span><b>− ${money(monto-neto)}</b></div>
