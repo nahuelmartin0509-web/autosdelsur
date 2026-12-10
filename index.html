@@ -177,6 +177,26 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
 .lb.on{display:flex}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
 .lb button{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#141414;color:#fff;font-size:1.6rem;cursor:pointer}
+
+/* planes simples + simulador */
+.plan-body{padding:22px;gap:14px}
+.facts{display:grid;gap:0}
+.facts div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.facts dt{color:var(--mut)}.facts dd{font-weight:700;text-align:right}
+.sjt{display:block;color:#777;font-size:.75rem}
+.err{color:#ff7b7a;font-size:.88rem}
+.sim{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:10px}
+.sim h4{font-size:1.05rem}
+.srow{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;background:#0A0A0A;border:1px solid var(--line);border-radius:12px;font-size:.95rem}
+.srow b{color:#fff}.srow span{color:var(--mut)}
+.srow.head{border-color:rgba(230,46,45,.4)}
+.srow.net{background:transparent;border-style:dashed}
+.srow.off b{color:var(--mut);font-weight:500}
+.sim .ask{margin-top:6px;color:#ddd;font-size:.92rem}
+.sim[hidden],.err[hidden]{display:none}
+.brand span{text-transform:uppercase;letter-spacing:.14em;font-weight:800;font-size:.9rem;white-space:nowrap}
+.menu .menu-cta{background:var(--red);color:#fff;border-radius:999px;text-align:center;margin-top:14px;border:0;padding:14px}
+@media(max-width:899px){.brand span{display:block!important;font-size:.78rem;letter-spacing:.1em}.nav-cta{display:none!important}.burger{margin-left:auto}.brand img{width:38px;height:38px}}
 /* CATALOGO 4 columnas */
 @media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
@@ -266,12 +286,12 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 
 <nav>
   <div class="wrap nav-in">
-    <a href="#top" class="brand" aria-label="Autos del Sur RC"><img src="LOGO.jpg" alt="Logo Autos del Sur RC" width="44" height="44"><span>Autos del Sur RC</span></a>
+    <a href="#top" class="brand" aria-label="Autos del Sur RC"><img src="LOGO.jpg" alt="Logo Autos del Sur RC" width="44" height="44"><span>AUTOS DEL SUR RC</span></a>
     <div class="links">
       <a href="#catalogo">Catálogo</a><a href="#financiacion">Financiación</a><a href="#consignaciones">Consignaciones</a><a href="#ubicacion">Ubicación</a>
     </div>
     <a class="btn btn-red btn-sm nav-cta" data-wa="Hola! Quiero hablar con un asesor de Autos del Sur RC." href="#" target="_blank" rel="noopener">Contactar Asesor</a><button class="burger" id="burger" aria-label="Menú" aria-expanded="false"><span></span></button>
-  </div><div class="menu" id="menu"><a href="#catalogo">Catálogo</a><a href="#financiacion">Financiación</a><a href="#consignaciones">Consignaciones</a><a href="#ubicacion">Ubicación</a></div></nav>
+  </div><div class="menu" id="menu"><a href="#catalogo">Catálogo</a><a href="#financiacion">Financiación</a><a href="#consignaciones">Consignaciones</a><a href="#ubicacion">Ubicación</a><a class="menu-cta" data-wa="Hola! Quiero hablar con un asesor de Autos del Sur RC." href="#" target="_blank" rel="noopener">Contactar Asesor</a></div></nav>
 
 <header class="hero" id="top">
   <img src="HERO.jpg" alt="Autos del Sur RC" fetchpriority="high" decoding="async">
@@ -305,13 +325,18 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
       <h3>Pre-consulta de financiación</h3>
       <form id="fFin">
         <label>Plan de financiación<select name="plan" id="selPlan"></select></label>
+        <label>Auto a financiar<select name="auto" id="selAuto"></select></label>
         <label>Nombre<input name="nombre" required placeholder="Tu nombre" autocomplete="name"></label>
-        <label>Auto de interés<select name="auto" id="selAuto"></select></label>
-        <div><label style="margin-bottom:6px">¿Entregás usado?</label>
-          <div class="radio"><label><input type="radio" name="usado" value="Sí"><span>Sí</span></label><label><input type="radio" name="usado" value="No" checked><span>No</span></label></div></div>
-        <label>Anticipo estimado<input name="anticipo" inputmode="numeric" placeholder="Ej: $3.000.000"></label>
-        <button class="btn btn-red" type="submit"><svg><use href="#i-wa"/></svg>Simular por WhatsApp</button>
+        <label>Monto a financiar<input name="monto" id="monto" inputmode="numeric" required placeholder="Ej: 8.000.000"></label>
+        <p class="err" id="simErr" hidden></p>
+        <button class="btn btn-red" type="submit">Simular financiación</button>
       </form>
+      <div class="sim" id="sim" hidden>
+        <h4>Tu simulación</h4>
+        <div id="simBody"></div>
+        <p class="ask">¿Te sirve? Seguí con la operación y un asesor te contacta.</p>
+        <a class="btn btn-red" id="simWa" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Continuar por WhatsApp</a>
+      </div>
     </div>
   </div>
 </section>
@@ -431,38 +456,62 @@ function render(){
 }
 CARS.forEach(c=>sel.add(new Option(c.name,c.name)));
 more.onclick=render;
-/* PLANES DE FINANCIACIÓN: poné el nombre de la imagen en "img" (carpeta FINANCIACIÓN). Sin imagen se muestra un diseño automático. */
+/* PLANES DE FINANCIACIÓN: datos para el simulador.
+   factors = cuota por cada $1.000.000 financiado (de las tablas de cada entidad). Sin factors => cuotas a confirmar por asesor. */
 const PLANS=[
- {title:"Banco Provincia",desc:"Hasta $55.000.000 según tu CUIL. Sin límite de antigüedad.",img:"WhatsApp Image 2026-12-03 at 4.37.09 PM.jpeg"},
- {title:"Banco Nación",desc:"Crédito personal para autos, hasta $100.000.000.",img:"WhatsApp Image 2026-12-03 at 4.37.08 PM (2).jpeg"},
- {title:"Fiat Crédito",desc:"Autos usados multimarca hasta $10.000.000, vehículos de hasta 10 años.",img:"WhatsApp Image 2026-12-03 at 4.37.08 PM (1).jpeg"},
- {title:"GPAT Compañía",desc:"Cuotas fijas en pesos de 12 a 60 cuotas. Usados y 0km.",img:"WhatsApp Image 2026-12-03 at 4.37.08 PM.jpeg"},
- {title:"Garantía de usados",desc:"Cobertura de 12 meses en motor, transmisión y tracción.",img:"WhatsApp Image 2026-12-03 at 4.37.09 PM (1).jpeg"}
+ {title:"Banco Provincia",max:55000000,fee:.12,feeLabel:"Gestión comercial",facts:[["Monto máximo","$55.000.000"],["Tasa","Variable (según banco)"],["Gestión comercial","12%"],["Antigüedad","Sin límite"],["Requisito","0,6% del monto en cuenta"]]},
+ {title:"Banco Nación",max:100000000,fee:.05,feeLabel:"Gestión comercial",facts:[["Monto máximo","$100.000.000"],["Tipo","Crédito personal"],["Gestión comercial","5%"],["Antigüedad","Hasta 10 años"],["Sujeto a","Perfil y CUIL"]]},
+ {title:"Fiat Crédito",max:10000000,fee:.15,feeLabel:"Aporte",extra:25000,extraLabel:"Gastos de prenda",factors:{12:87410,18:64310,24:56790,36:47900},facts:[["Monto máximo","$10.000.000"],["Plazos","12 a 36 cuotas"],["TNA","4,9% a 29,9%"],["Aporte","15%"],["Antigüedad","Hasta 10 años"]]},
+ {title:"GPAT Compañía",fee:.10,feeLabel:"Quebranto",factors:{12:115861,18:88329,24:74955,36:62322,48:56678},facts:[["Plazos","12 a 60 cuotas"],["TNA fija","50%"],["Quebranto","10%"],["Financia hasta","90% del valor"],["Modelo","2013 en adelante"]]}
 ];
+const TERMS=[12,18,24,36,48];
+const money=n=>"$"+Math.round(n).toLocaleString("es-AR");
 const plansEl=document.getElementById("plans"),selPlan=document.getElementById("selPlan"),pDots=document.getElementById("pDots");
 PLANS.forEach((p,i)=>{
   const a=document.createElement("article");a.className="plan";
-  a.innerHTML=`<div class="plan-img">${p.img?`<img src="${encodeURI("FINANCIACIÓN/"+p.img)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`:`<div class="plan-art"><span class="n">0${i+1}</span><b>${p.title}</b></div>`}</div>
-  <div class="plan-body"><h3>${p.title}</h3><p>${p.desc}</p><button class="btn btn-red btn-sm" type="button">Elegir este plan</button></div>`;
-  a.querySelector("button").onclick=()=>{selPlan.value=p.title;document.getElementById("finForm").scrollIntoView({behavior:"smooth",block:"center"})};
+  a.innerHTML=`<div class="plan-body"><h3>${p.title}</h3><dl class="facts">${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl><small class="sjt">Sujeto a aprobación crediticia</small><button class="btn btn-red btn-sm" type="button">Simular con este plan</button></div>`;
+  a.querySelector("button").onclick=()=>{selPlan.value=p.title;resetSim();document.getElementById("finForm").scrollIntoView({behavior:"smooth",block:"center"})};
   plansEl.appendChild(a);selPlan.add(new Option(p.title,p.title));pDots.appendChild(document.createElement("i"));
 });
-selPlan.add(new Option("No sé cuál, quiero asesoramiento","A definir"));
-const lb=document.createElement("div");lb.className="lb";lb.innerHTML='<img alt=""><button aria-label="Cerrar">×</button>';
-lb.onclick=()=>lb.classList.remove("on");
-plansEl.addEventListener("click",e=>{const im=e.target.closest(".plan-img img");if(im){lb.querySelector("img").src=im.src;lb.classList.add("on")}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove("on")});
 const pd=pDots.children,pStep=()=>plansEl.firstElementChild.getBoundingClientRect().width+18;
 const pUpd=()=>{const n=Math.round(plansEl.scrollLeft/pStep());[...pd].forEach((d,k)=>d.classList.toggle("on",k===n))};
 plansEl.addEventListener("scroll",pUpd,{passive:true});pUpd();
 document.getElementById("pPrev").onclick=()=>plansEl.scrollBy({left:-pStep(),behavior:"smooth"});
 document.getElementById("pNext").onclick=()=>plansEl.scrollBy({left:pStep(),behavior:"smooth"});
+
+/* SIMULADOR */
+const sim=document.getElementById("sim"),simBody=document.getElementById("simBody"),simWa=document.getElementById("simWa"),simErr=document.getElementById("simErr"),montoIn=document.getElementById("monto");
+function resetSim(){sim.hidden=true;simErr.hidden=true}
+fFin.addEventListener("input",resetSim);
+montoIn.addEventListener("input",()=>{const d=montoIn.value.replace(/\D/g,"");montoIn.value=d?Number(d).toLocaleString("es-AR"):""});
+fFin.onsubmit=e=>{
+  e.preventDefault();
+  const f=new FormData(fFin),p=PLANS.find(x=>x.title===f.get("plan")),monto=Number(String(f.get("monto")).replace(/\D/g,""));
+  simErr.hidden=true;
+  if(!monto){simErr.textContent="Ingresá el monto que querés financiar.";simErr.hidden=false;return}
+  if(p.max&&monto>p.max){simErr.textContent=`El monto máximo para ${p.title} es ${money(p.max)}.`;simErr.hidden=false;return}
+  const neto=monto*(1-p.fee)-(p.extra||0);
+  let rows="",txt="";
+  if(p.factors){
+    TERMS.forEach(n=>{const fx=p.factors[n];
+      if(fx){const c=monto/1e6*fx;rows+=`<div class="srow"><span>${n} cuotas</span><b>${money(c)}</b></div>`;txt+=`\n   - ${n} cuotas de ${money(c)}`}
+      else rows+=`<div class="srow off"><span>${n} cuotas</span><b>No disponible</b></div>`});
+  }else{
+    rows=`<div class="srow off"><span>Cuotas</span><b>Las confirma un asesor</b></div>`;txt="\n   - Cuotas a confirmar por el asesor";
+  }
+  simBody.innerHTML=`<div class="srow head"><span>Monto a financiar</span><b>${money(monto)}</b></div>${rows}
+   <div class="srow net"><span>${p.feeLabel} ${p.fee*100}%${p.extra?` + ${p.extraLabel.toLowerCase()}`:""}</span><b>− ${money(monto-neto)}</b></div>
+   <div class="srow net"><span>Neto a recibir (aprox.)</span><b>${money(neto)}</b></div>
+   <small class="sjt">Simulación orientativa, sujeta a aprobación crediticia.</small>`;
+  const msg=`Hola! Hice una simulación de financiación en la web y quiero avanzar.\n• Cliente: ${f.get("nombre")}\n• Auto a financiar: ${f.get("auto")}\n• Plan: ${p.title}\n• Monto a financiar: ${money(monto)}\n• Simulación:${txt}\n• Neto a recibir (aprox.): ${money(neto)}`;
+  simWa.href=waUrl(msg);
+  sim.hidden=false;sim.scrollIntoView({behavior:"smooth",block:"nearest"});
+};
+
 sel.add(new Option("Otro / Quiero que me asesoren","Otro / a definir"));
 
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=waUrl(a.dataset.wa));
 
-fFin.onsubmit=e=>{e.preventDefault();const f=new FormData(fFin);
- window.open(waUrl(`Hola! Quiero simular una financiación.\n• Nombre: ${f.get("nombre")}\n• Plan: ${f.get("plan")}\n• Auto de interés: ${f.get("auto")}\n• Entrego usado: ${f.get("usado")}\n• Anticipo estimado: ${f.get("anticipo")||"A definir"}`),"_blank")};
 fCons.onsubmit=e=>{e.preventDefault();const f=new FormData(fCons);
  window.open(waUrl(`Hola! Quiero cotizar mi auto para consignación.\n• Marca y modelo: ${f.get("modelo")}\n• Año: ${f.get("anio")}\n• Kilometraje: ${f.get("km")}\n• Teléfono: ${f.get("tel")}`),"_blank")};
 
