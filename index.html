@@ -159,7 +159,7 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .plans::-webkit-scrollbar{display:none}
 .plan{flex:0 0 min(86%,360px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .3s,border-color .3s}
 .plan:hover{transform:translateY(-4px);border-color:rgba(230,46,45,.5)}
-.plan-img{aspect-ratio:4/5;background:#0d0d0d;display:grid;place-items:center;overflow:hidden}
+.plan-img{aspect-ratio:3/4;cursor:zoom-in;background:#0d0d0d;display:grid;place-items:center;overflow:hidden}
 .plan-img img{width:100%;height:100%;object-fit:contain;background:#0d0d0d}
 .plan-art{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 30% 20%,rgba(230,46,45,.35),transparent 60%),linear-gradient(160deg,#1c1c1c,#0f0f0f)}
 .plan-art .n{font-size:3.4rem;font-weight:800;color:var(--red);line-height:1}
@@ -174,6 +174,9 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .fin-form{max-width:640px;margin-inline:auto}
 .fin-form h3{margin-bottom:18px;font-size:1.25rem}
 @media(min-width:1000px){.plan{flex-basis:calc((100% - 36px)/3)}}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.lb.on{display:flex}.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.lb button{position:absolute;top:14px;right:18px;width:44px;height:44px;border-radius:50%;border:1px solid #444;background:#141414;color:#fff;font-size:1.6rem;cursor:pointer}
 /* CATALOGO 4 columnas */
 @media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
@@ -411,9 +414,11 @@ CARS.forEach(c=>sel.add(new Option(c.name,c.name)));
 more.onclick=render;
 /* PLANES DE FINANCIACIÓN: poné el nombre de la imagen en "img" (carpeta FINANCIACIÓN). Sin imagen se muestra un diseño automático. */
 const PLANS=[
- {title:"Cuotas fijas",desc:"Anticipo y cuotas fijas en pesos, sin sorpresas.",img:""},
- {title:"Tasa preferencial",desc:"Tasa especial para unidades seleccionadas.",img:""},
- {title:"Tu usado como parte de pago",desc:"Tomamos tu usado y lo usamos como anticipo.",img:""}
+ {title:"Banco Provincia",desc:"Hasta $55.000.000 según tu CUIL. Sin límite de antigüedad.",img:"WhatsApp Image 2026-12-03 at 4.37.09 PM.jpeg"},
+ {title:"Banco Nación",desc:"Crédito personal para autos, hasta $100.000.000.",img:"WhatsApp Image 2026-12-03 at 4.37.08 PM (2).jpeg"},
+ {title:"Fiat Crédito",desc:"Autos usados multimarca hasta $10.000.000, vehículos de hasta 10 años.",img:"WhatsApp Image 2026-12-03 at 4.37.08 PM (1).jpeg"},
+ {title:"GPAT Compañía",desc:"Cuotas fijas en pesos de 12 a 60 cuotas. Usados y 0km.",img:"WhatsApp Image 2026-12-03 at 4.37.08 PM.jpeg"},
+ {title:"Garantía de usados",desc:"Cobertura de 12 meses en motor, transmisión y tracción.",img:"WhatsApp Image 2026-12-03 at 4.37.09 PM (1).jpeg"}
 ];
 const plansEl=document.getElementById("plans"),selPlan=document.getElementById("selPlan"),pDots=document.getElementById("pDots");
 PLANS.forEach((p,i)=>{
@@ -424,6 +429,10 @@ PLANS.forEach((p,i)=>{
   plansEl.appendChild(a);selPlan.add(new Option(p.title,p.title));pDots.appendChild(document.createElement("i"));
 });
 selPlan.add(new Option("No sé cuál, quiero asesoramiento","A definir"));
+const lb=document.createElement("div");lb.className="lb";lb.innerHTML='<img alt=""><button aria-label="Cerrar">×</button>';
+lb.onclick=()=>lb.classList.remove("on");
+plansEl.addEventListener("click",e=>{const im=e.target.closest(".plan-img img");if(im){lb.querySelector("img").src=im.src;lb.classList.add("on")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")lb.classList.remove("on")});
 const pd=pDots.children,pStep=()=>plansEl.firstElementChild.getBoundingClientRect().width+18;
 const pUpd=()=>{const n=Math.round(plansEl.scrollLeft/pStep());[...pd].forEach((d,k)=>d.classList.toggle("on",k===n))};
 plansEl.addEventListener("scroll",pUpd,{passive:true});pUpd();
