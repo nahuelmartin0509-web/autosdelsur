@@ -1,0 +1,42 @@
+rules_version = '2';
+
+/*
+  Autos del Sur RC - reglas de Firestore
+
+  Roles: documento config/roles (se crea a mano UNA vez en la consola de Firebase):
+    admins: ["dueño@gmail.com", ...]   (todo, incluye costos y rentabilidad)
+    staff:  ["vendedor@gmail.com", ...] (stock, operaciones, cuentas; sin costos)
+  Los emails van en minúsculas y deben existir en Authentication.
+
+  Público (sin login): solo lectura de "catalogo" (la web).
+*/
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null && request.auth.token.email != null; }
+    function roles() { return get(/databases/$(database)/documents/config/roles).data; }
+    function isAdmin() { return signedIn() && request.auth.token.email in roles().get('admins', []); }
+    function isStaff() { return isAdmin() || (signedIn() && request.auth.token.email in roles().get('staff', [])); }
+
+    // Catálogo público de la web (lo escribe el CRM al publicar unidades)
+    match /catalogo/{id} {
+      allow read: if true;
+      allow write: if isStaff();
+    }
+
+    // Stock interno, operaciones, cuentas/deudas y comprobantes
+    match /vehiculos/{id}   { allow read, write: if isStaff(); }
+    match /operaciones/{id} { allow read, write: if isStaff(); }
+    match /deudas/{id}      { allow read, write: if isStaff(); }
+    match /archivos/{id}    { allow read, write: if isStaff(); }
+
+    // Costos de compra y gastos por unidad: solo Administrador
+    match /costos/{id}      { allow read, write: if isAdmin(); }
+
+    // Configuración (roles, dólar, tasas)
+    match /config/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+  }
+}

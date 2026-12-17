@@ -202,6 +202,15 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
 .price:empty{display:none}
 @media(max-width:799px){.price{font-size:1rem;margin-top:3px}}
 .srow.cuota{background:rgba(230,46,45,.12);border-color:var(--red)}.srow.cuota b{font-size:1.3rem}
+
+.fin-compact{padding:36px 0;background:#0d0d0d}
+.fin-band{display:flex;flex-direction:column;gap:20px;align-items:flex-start;padding:clamp(20px,4vw,32px)}
+.fin-band h3{font-size:clamp(1.3rem,3vw,1.7rem);margin:6px 0;letter-spacing:-.02em}
+.fin-band p{color:var(--mut);max-width:620px;font-size:.95rem}
+@media(min-width:800px){.fin-band{flex-direction:row;align-items:center;justify-content:space-between}}
+@media(max-width:640px){.fin-band .btn{width:100%}}
+.status.warn::before{background:#f5a623;box-shadow:0 0 8px #f5a623}
+.staff{display:inline-block;margin-top:8px;color:#555;font-size:.75rem;transition:color .2s}.staff:hover{color:var(--red)}
 /* CATALOGO 4 columnas */
 @media(min-width:800px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(min-width:1100px){.grid{grid-template-columns:repeat(4,1fr);gap:18px}.info{padding:16px}.info h3{font-size:1.05rem}.acts{flex-direction:column}.acts .btn{flex:none;width:100%}.specs span{font-size:.72rem;padding:5px 10px}}
@@ -318,31 +327,15 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
   </div>
 </section>
 
-<section id="financiacion" style="background:#0d0d0d">
+<section id="financiacion" class="fin-compact">
   <div class="wrap">
-    <div class="head reveal"><span class="eyebrow">Financiación</span><h2>Llevate tu próximo auto hoy.</h2>
-      <p class="lead">Armamos un plan a tu medida con anticipo y cuotas fijas o tasa preferencial, y tomamos tu usado en parte de pago. Deslizá, elegí el que más te sirve y consultanos.</p></div>
-    <div class="plans-wrap reveal">
-      <div class="plans" id="plans" tabindex="0" aria-label="Planes de financiación"></div>
-      <div class="plans-nav"><button class="arr2" id="pPrev" aria-label="Anterior">‹</button><div class="pdots" id="pDots"></div><button class="arr2" id="pNext" aria-label="Siguiente">›</button></div>
-    </div>
-    <div class="panel fin-form reveal" id="finForm">
-      <h3>Pre-consulta de financiación</h3>
-      <form id="fFin">
-        <label>Plan de financiación<select name="plan" id="selPlan"></select></label>
-        <label>Auto a financiar<select name="auto" id="selAuto"></select></label>
-        <label>Nombre<input name="nombre" required placeholder="Tu nombre" autocomplete="name"></label>
-        <label>Monto a financiar<input name="monto" id="monto" inputmode="numeric" required placeholder="Ej: 8.000.000"></label>
-        <label>Cantidad de cuotas<select name="cuotas" id="selCuotas"><option value="12">12 cuotas</option><option value="18">18 cuotas</option><option value="24">24 cuotas</option><option value="36">36 cuotas</option><option value="48">48 cuotas</option></select></label>
-        <p class="err" id="simErr" hidden></p>
-        <button class="btn btn-red" type="submit">Simular financiación</button>
-      </form>
-      <div class="sim" id="sim" hidden>
-        <h4>Tu simulación</h4>
-        <div id="simBody"></div>
-        <p class="ask">¿Te sirve? Seguí con la operación y un asesor te contacta.</p>
-        <a class="btn btn-red" id="simWa" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Continuar por WhatsApp</a>
+    <div class="glass fin-band reveal">
+      <div>
+        <span class="eyebrow">Financiación</span>
+        <h3>Financiamos tu próximo auto</h3>
+        <p>Trabajamos con financiación y créditos prendarios, y tomamos tu usado en parte de pago. Contanos qué unidad te interesa y nuestro equipo te cotiza directamente por WhatsApp.</p>
       </div>
+      <a class="btn btn-red" data-wa="Hola! Quiero cotizar una financiación en Autos del Sur RC." href="#" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Cotizar por WhatsApp</a>
     </div>
   </div>
 </section>
@@ -401,44 +394,28 @@ footer{border-top:1px solid var(--line);background:#070707;padding:80px 0 30px}
       </div>
     </div>
   </div>
-  <div class="wrap copy">© <span id="yr"></span> Autos del Sur RC · Glew, Provincia de Buenos Aires</div>
+  <div class="wrap copy">© <span id="yr"></span> Autos del Sur RC · Glew, Provincia de Buenos Aires<br><a class="staff" href="admin.html" rel="nofollow">Acceso Staff</a></div>
 </footer>
 
 <a class="wa" data-wa="Hola! Quiero hacer una consulta a Autos del Sur RC." href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><svg><use href="#i-wa"/></svg></a>
 
+<script src="catalog-data.js"></script>
 <script>
 const PHONE="5491168161816";
 const waUrl=t=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`;
 
-/* CATÁLOGO: cada objeto es una tarjeta. Editá name, specs (chips) y desc (detalles). Las fotos salen de CATALOGO/<folder>/ */
-const CARS=[
- {"folder":"CITROEN C4","price":23200000,"name":"Citroën C4 Picasso","specs":["2018","128.000 km","HDi 115cv · Manual 6ta"],"desc":"Súper económica, excelente autonomía. Full equipamiento: climatizador automático bizona, cierre centralizado en movimiento, techo de vidrio completo, asientos con masajeadores, apoyapiés eléctrico para acompañante, apertura y cierre de baúl eléctrico, velocidad crucero, computadora de a bordo, CarPlay / Android Auto, GPS integrado, sensor de estacionamiento, cámara de marcha atrás, pantallas configurables y mucho más. Impecable estado.","imgs":["WhatsApp Image 2026-12-08 at 7.18.15 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM (3).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM (4).jpeg","WhatsApp Image 2026-12-08 at 7.18.15 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM (3).jpeg","WhatsApp Image 2026-12-08 at 7.18.16 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.17 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.17 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.17 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.20 PM.jpeg"]},
- {"folder":"FIAT PALIO","price":10000000,"name":"Fiat Palio Fire 1.4 Top Pack","specs":["2012","146.000 km","Nafta 1.4"],"desc":"Top pack eléctrico: aire acondicionado, dirección asistida, levantacristales eléctricos y cierre centralizado.","imgs":["WhatsApp Image 2026-12-08 at 7.16.56 PM.jpeg","WhatsApp Image 2026-12-08 at 7.16.57 PM.jpeg","WhatsApp Image 2026-12-08 at 7.17.03 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.12 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.13 PM (1).jpeg","WhatsApp Image 2026-12-08 at 7.18.13 PM (2).jpeg","WhatsApp Image 2026-12-08 at 7.18.13 PM.jpeg","WhatsApp Image 2026-12-08 at 7.18.14 PM.jpeg"]},
- {"folder":"FIAT SIENA","price":14500000,"name":"Fiat Grand Siena","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.44.44 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.45 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.44.45 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.46 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM (3).jpeg","WhatsApp Image 2026-12-06 at 8.44.50 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (3).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM (4).jpeg","WhatsApp Image 2026-12-06 at 8.44.51 AM.jpeg","WhatsApp Image 2026-12-06 at 8.44.52 AM.jpeg"]},
- {"folder":"FIAT FIORINO","price":13500000,"name":"Fiat Fiorino","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.45.33 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM (3).jpeg","WhatsApp Image 2026-12-06 at 8.45.35 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.36 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.36 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.37 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.41 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.42 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.44 AM.jpeg"]},
- {"folder":"RENAULT KWID","price":14200000,"name":"Renault Kwid","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.45.44 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.44 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.45 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.45.45 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.45.45 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.46 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.47 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.51 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.52 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.07 AM.jpeg"]},
- {"folder":"RENAULT KANGOO","price":12500000,"name":"Renault Kangoo","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.44.54 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.15 AM.jpeg","WhatsApp Image 2026-12-06 at 8.45.16 AM.jpeg"]},
- {"folder":"FORD RANGER","name":"Ford Ranger","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.10 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.10 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.10 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.11 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.11 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.11 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.12 AM.jpeg"]},
- {"folder":"FORD TERRITORY","price":31500,"cur":"USD","name":"Ford Territory","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.12 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.12 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.12 AM.jpeg"]},
- {"folder":"TOYOTA HILUX","name":"Toyota Hilux","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.30 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.30 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.31 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.31 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.31 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.33 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.33 AM.jpeg"]},
- {"folder":"SURAN","name":"Suran","specs":[],"desc":"","imgs":["SaveClip.App_696836180_17927174427315279_9118937195211188074_n.jpg","SaveClip.App_698389355_17927174445315279_1429812467292605349_n.jpg","SaveClip.App_699761506_17927174436315279_4877318079968837119_n.jpg","SaveClip.App_700087295_17927174409315279_3205504035620365818_n.jpg"]},
- {"folder":"HONDA","price":8500,"cur":"USD","name":"Honda CBR 600F","specs":["1991","52.000 km reales"],"desc":"","imgs":["SaveClip.App_713443488_17930596272315279_6794327259291924249_n.jpg","SaveClip.App_714823955_17930694828315279_4194203843163884010_n.jpg"]},
- {"folder":"YAMAHA R3","name":"Yamaha R3","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.13 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.13 AM (2).jpeg","WhatsApp Image 2026-12-06 at 8.46.13 AM.jpeg"]},
- {"folder":"CUATRICICLO YAMAHA","name":"Cuatriciclo Yamaha","specs":[],"desc":"","imgs":["WhatsApp Image 2026-12-06 at 8.46.08 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.08 AM.jpeg","WhatsApp Image 2026-12-06 at 8.46.09 AM (1).jpeg","WhatsApp Image 2026-12-06 at 8.46.09 AM.jpeg"]}
-];
-/* Foto principal (índice) para que se vea el auto por fuera */
-const FIRST={"FIAT SIENA":9,"FORD RANGER":5,"RENAULT KANGOO":2,"SURAN":1,"TOYOTA HILUX":3};
-CARS.forEach(c=>{const i=FIRST[c.folder];if(i!=null){c.imgs.unshift(c.imgs.splice(i,1)[0])}});
+/* Los datos del catálogo viven en catalog-data.js y, si el CRM está configurado, se reemplazan en vivo desde Firestore (catalog-live.js). */
+const CARS=(window.CATALOGO_BASE||[]).slice();
 const fmtP=c=>(c.cur==="USD"?"U$S ":"$")+c.price.toLocaleString("es-AR");
 const PAGE=matchMedia("(max-width:799px)").matches?6:8;let shown=0;
 const chev='<svg><use href="#i-chev"/></svg>';
-const grid=document.getElementById("grid"),sel=document.getElementById("selAuto"),more=document.getElementById("more");
+const grid=document.getElementById("grid"),more=document.getElementById("more");
 const esc=s=>s.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 function card(c){
   const el=document.createElement("article");el.className="car reveal";
-  const specs=c.specs.length?c.specs:["Consultá año y km"];
-  el.innerHTML=`<div class="gal"><span class="status">Disponible</span>
-    <div class="track">${c.imgs.map((f,k)=>`<div class="slide"><img src="${encodeURI("CATALOGO/"+c.folder+"/"+f)}" alt="${esc(c.name)} foto ${k+1}" loading="lazy" decoding="async"></div>`).join("")}</div>
+  const specs=(c.specs&&c.specs.length)?c.specs:["Consultá año y km"];
+  el.innerHTML=`<div class="gal"><span class="status ${c.estado&&c.estado!=="Disponible"?"warn":""}">${c.estado||"Disponible"}</span>
+    <div class="track">${c.imgs.map((f,k)=>`<div class="slide"><img src="${/^(https?:|data:)/.test(f)?f:encodeURI(c.folder?"CATALOGO/"+c.folder+"/"+f:f)}" alt="${esc(c.name)} foto ${k+1}" loading="lazy" decoding="async"></div>`).join("")}</div>
     ${c.imgs.length>1?`<button class="arr prev" aria-label="Anterior">${chev}</button><button class="arr next" aria-label="Siguiente" style="transform:translateY(-50%) scaleX(-1)">${chev}</button>
     <div class="dots">${c.imgs.map((_,k)=>`<i class="${k?"":"on"}"></i>`).join("")}</div>`:""}</div>
     <div class="info"><h3>${c.name}</h3><div class="price">${c.price?fmtP(c):"Consultar precio"}</div>
@@ -453,7 +430,6 @@ function card(c){
     el.querySelector(".prev").onclick=()=>go(-1);el.querySelector(".next").onclick=()=>go(1);
     tr.addEventListener("scroll",()=>{const n=Math.round(tr.scrollLeft/tr.clientWidth);dots.forEach((d,k)=>d.classList.toggle("on",k===n))},{passive:true});
   }
-  el.querySelector("[data-fin]").onclick=()=>{sel.value=c.name};
   return el;
 }
 function render(){
@@ -461,61 +437,8 @@ function render(){
   shown=Math.min(shown+PAGE,CARS.length);
   more.hidden=shown>=CARS.length;
 }
-CARS.forEach(c=>sel.add(new Option(c.name,c.name)));
 more.onclick=render;
-/* PLANES DE FINANCIACIÓN: datos para el simulador.
-   factors = cuota por cada $1.000.000 financiado (de las tablas de cada entidad). Sin factors => cuotas a confirmar por asesor. */
-const PLANS=[
- {title:"Banco Provincia",max:55000000,fee:.12,feeLabel:"Gestión comercial",facts:[["Monto máximo","$55.000.000"],["Tasa","Variable (según banco)"],["Gestión comercial","12%"],["Antigüedad","Sin límite"],["Requisito","0,6% del monto en cuenta"]]},
- {title:"Banco Nación",max:100000000,fee:.05,feeLabel:"Gestión comercial",facts:[["Monto máximo","$100.000.000"],["Tipo","Crédito personal"],["Gestión comercial","5%"],["Antigüedad","Hasta 10 años"],["Sujeto a","Perfil y CUIL"]]},
- {title:"Fiat Crédito",max:10000000,fee:.15,feeLabel:"Aporte",extra:25000,extraLabel:"Gastos de prenda",factors:{12:87410,18:64310,24:56790,36:47900},facts:[["Monto máximo","$10.000.000"],["Plazos","12 a 36 cuotas"],["TNA","4,9% a 29,9%"],["Aporte","15%"],["Antigüedad","Hasta 10 años"]]},
- {title:"GPAT Compañía",fee:.10,feeLabel:"Quebranto",factors:{12:115861,18:88329,24:74955,36:62322,48:56678},facts:[["Plazos","12 a 60 cuotas"],["TNA fija","50%"],["Quebranto","10%"],["Financia hasta","90% del valor"],["Modelo","2013 en adelante"]]}
-];
-const TERMS=[12,18,24,36,48];
-const money=n=>"$"+Math.round(n).toLocaleString("es-AR");
-const plansEl=document.getElementById("plans"),selPlan=document.getElementById("selPlan"),pDots=document.getElementById("pDots");
-PLANS.forEach((p,i)=>{
-  const a=document.createElement("article");a.className="plan";
-  a.innerHTML=`<div class="plan-body"><h3>${p.title}</h3><dl class="facts">${p.facts.map(f=>`<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl><small class="sjt">Sujeto a aprobación crediticia</small><button class="btn btn-red btn-sm" type="button">Simular con este plan</button></div>`;
-  a.querySelector("button").onclick=()=>{selPlan.value=p.title;resetSim();document.getElementById("finForm").scrollIntoView({behavior:"smooth",block:"center"})};
-  plansEl.appendChild(a);selPlan.add(new Option(p.title,p.title));pDots.appendChild(document.createElement("i"));
-});
-const pd=pDots.children,pStep=()=>plansEl.firstElementChild.getBoundingClientRect().width+18;
-const pUpd=()=>{const n=Math.round(plansEl.scrollLeft/pStep());[...pd].forEach((d,k)=>d.classList.toggle("on",k===n))};
-plansEl.addEventListener("scroll",pUpd,{passive:true});pUpd();
-document.getElementById("pPrev").onclick=()=>plansEl.scrollBy({left:-pStep(),behavior:"smooth"});
-document.getElementById("pNext").onclick=()=>plansEl.scrollBy({left:pStep(),behavior:"smooth"});
 
-/* SIMULADOR */
-const sim=document.getElementById("sim"),simBody=document.getElementById("simBody"),simWa=document.getElementById("simWa"),simErr=document.getElementById("simErr"),montoIn=document.getElementById("monto");
-function resetSim(){sim.hidden=true;simErr.hidden=true}
-fFin.addEventListener("input",resetSim);
-montoIn.addEventListener("input",()=>{const d=montoIn.value.replace(/\D/g,"");montoIn.value=d?Number(d).toLocaleString("es-AR"):""});
-fFin.onsubmit=e=>{
-  e.preventDefault();
-  const f=new FormData(fFin),p=PLANS.find(x=>x.title===f.get("plan")),monto=Number(String(f.get("monto")).replace(/\D/g,""));
-  simErr.hidden=true;
-  if(!monto){simErr.textContent="Ingresá el monto que querés financiar.";simErr.hidden=false;return}
-  if(p.max&&monto>p.max){simErr.textContent=`El monto máximo para ${p.title} es ${money(p.max)}.`;simErr.hidden=false;return}
-  const neto=monto*(1-p.fee)-(p.extra||0);
-  const n=Number(f.get("cuotas"));let rows="",txt="";
-  if(p.factors){
-    const fx=p.factors[n];
-    if(!fx){simErr.textContent=`${p.title} no ofrece ${n} cuotas. Elegí otro plazo (${Object.keys(p.factors).join(", ")}).`;simErr.hidden=false;return}
-    const c=monto/1e6*fx;rows=`<div class="srow cuota"><span>${n} cuotas de</span><b>${money(c)}</b></div>`;txt=`\n   - ${n} cuotas de ${money(c)}`;
-  }else{
-    rows=`<div class="srow off"><span>${n} cuotas</span><b>Las confirma un asesor</b></div>`;txt=`\n   - ${n} cuotas (valor a confirmar por el asesor)`;
-  }
-  simBody.innerHTML=`<div class="srow head"><span>Monto a financiar</span><b>${money(monto)}</b></div>${rows}
-   <div class="srow net"><span>${p.feeLabel} ${p.fee*100}%${p.extra?` + ${p.extraLabel.toLowerCase()}`:""}</span><b>− ${money(monto-neto)}</b></div>
-   <div class="srow net"><span>Neto a recibir (aprox.)</span><b>${money(neto)}</b></div>
-   <small class="sjt">Simulación orientativa, sujeta a aprobación crediticia.</small>`;
-  const msg=`Hola! Hice una simulación de financiación en la web y quiero avanzar.\n• Cliente: ${f.get("nombre")}\n• Auto a financiar: ${f.get("auto")}\n• Plan: ${p.title}\n• Monto a financiar: ${money(monto)}\n• Simulación:${txt}\n• Neto a recibir (aprox.): ${money(neto)}`;
-  simWa.href=waUrl(msg);
-  sim.hidden=false;sim.scrollIntoView({behavior:"smooth",block:"nearest"});
-};
-
-sel.add(new Option("Otro / Quiero que me asesoren","Otro / a definir"));
 
 document.querySelectorAll("[data-wa]").forEach(a=>a.href=waUrl(a.dataset.wa));
 
@@ -526,7 +449,10 @@ burger.onclick=()=>{const o=menu.classList.toggle("open");burger.setAttribute("a
 yr.textContent=new Date().getFullYear();
 var io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{threshold:.1});
 document.querySelectorAll(".reveal").forEach(el=>io.observe(el));render();
+/* Hook para catalog-live.js (catálogo en vivo desde el CRM) */
+window.applyLiveCatalog=list=>{CARS.splice(0,CARS.length,...list);grid.innerHTML="";shown=0;render()};
 </script>
+<script type="module" src="catalog-live.js"></script>
 </body>
 </html>
 
