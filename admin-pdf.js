@@ -62,18 +62,21 @@ export async function pdfStock(vehiculos) {
   doc.save("STOCK-DISPONIBLE-Autos-del-Sur.pdf");
 }
 
-/* q = {cliente, tel, vehiculo, moneda, precio, entrega, saldoVeh, saldoARS, dolar, modalidades:[{nombre,tna,rows:[{n,cuota,total}]}]} */
+/* q = {cliente, tel, vehiculo, moneda, precio, entrega, montoBase, montoVeh, dolar, nombreFin, pctBase, rows:[{n,pctTotal,valorCuota,totalFinanciado}]} */
 export async function pdfCotizacion(q) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const logo = await loadLogo();
   header(doc, logo, "COTIZACIÓN DE FINANCIACIÓN");
   const datos = [
-    ["Cliente", q.cliente || "-"], ["Vehículo", q.vehiculo || "-"],
-    ["Precio", fmtM(q.precio, q.moneda)], ["Entrega / anticipo", fmtM(q.entrega, q.moneda)],
-    ["Saldo a financiar", fmtM(q.saldoVeh, q.moneda)]
+    ["Cliente", q.cliente || "-"],
+    ["Vehículo", q.vehiculo || "-"],
+    ["Precio", q.precio ? fmtM(q.precio, q.moneda) : "-"],
+    ["Entrega / anticipo", fmtM(q.entrega, q.moneda)],
+    ["Monto a financiar", fmtM(q.montoBase, "ARS") + (q.moneda === "USD" && q.montoVeh ? "  (" + fmtM(q.montoVeh, "USD") + ")" : "")]
   ];
-  if (q.moneda === "USD") { datos.push(["Cotización dólar", "$" + fmtN(q.dolar)]); datos.push(["Saldo a financiar en pesos", fmtM(q.saldoARS, "ARS")]); }
+  if (q.moneda === "USD" && q.dolar) datos.push(["Cotización dólar", "$" + fmtN(q.dolar)]);
+  datos.push(["Financiación", (q.nombreFin || "Financiación") + " (" + q.pctBase + "% base 12 cuotas)"]);
   datos.push(["Fecha", fmtFecha(hoy())]);
   doc.autoTable({
     startY: 60, body: datos, theme: "plain",
@@ -81,24 +84,22 @@ export async function pdfCotizacion(q) {
     columnStyles: { 0: { fontStyle: "bold", cellWidth: 55, textColor: GRAY }, 1: { fontStyle: "bold" } },
     margin: { left: 14, right: 14 }
   });
-  q.modalidades.forEach(m => {
-    const y = doc.lastAutoTable.finalY + 8;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...RED);
-    doc.text(m.nombre + " (" + m.tna + "% anual)", 14, y);
-    doc.autoTable({
-      startY: y + 3,
-      head: [["Cuotas", "Valor de cuota", "Total a pagar"]],
-      body: m.rows.map(r => [r.n + " cuotas", fmtM(r.cuota, "ARS"), fmtM(r.total, "ARS")]),
-      theme: "grid", styles: { fontSize: 10, cellPadding: 3, lineColor: [210, 210, 210], lineWidth: 0.2 },
-      headStyles: { fillColor: BLACK, textColor: 255 },
-      columnStyles: { 1: { fontStyle: "bold", halign: "right" }, 2: { halign: "right" } },
-      alternateRowStyles: { fillColor: [246, 246, 246] },
-      margin: { left: 14, right: 14, bottom: 16 }
-    });
+  const y0 = doc.lastAutoTable.finalY + 8;
+  doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(...RED);
+  doc.text((q.nombreFin || "Financiación") + " · " + q.pctBase + "% base", 14, y0);
+  doc.autoTable({
+    startY: y0 + 3,
+    head: [["Cuotas", "% aplicado", "Valor de cuota", "Total financiado"]],
+    body: q.rows.map(r => [r.n + " cuotas", Number(r.pctTotal.toFixed(1)) + "%", fmtM(r.valorCuota, "ARS"), fmtM(r.totalFinanciado, "ARS")]),
+    theme: "grid", styles: { fontSize: 10, cellPadding: 3, lineColor: [210, 210, 210], lineWidth: 0.2 },
+    headStyles: { fillColor: BLACK, textColor: 255 },
+    columnStyles: { 1: { halign: "center" }, 2: { fontStyle: "bold", halign: "right" }, 3: { halign: "right" } },
+    alternateRowStyles: { fillColor: [246, 246, 246] },
+    margin: { left: 14, right: 14, bottom: 16 }
   });
   const y = doc.lastAutoTable.finalY + 8;
   doc.setFont("helvetica", "normal"); doc.setFontSize(8); doc.setTextColor(...GRAY);
-  const nota = "Cotización orientativa, sujeta a evaluación y aprobación crediticia. Las cuotas en modalidad UVA se ajustan periódicamente por UVA/CER, por lo que el valor indicado es el de la cuota inicial estimada. Valores en pesos.";
+  const nota = "Cotización orientativa, sujeta a evaluación y aprobación crediticia. Valores expresados en pesos argentinos.";
   doc.text(doc.splitTextToSize(nota, 182), 14, y);
   footer(doc);
   doc.save("Cotizacion-" + (q.cliente || "cliente").replace(/\s+/g, "-") + ".pdf");

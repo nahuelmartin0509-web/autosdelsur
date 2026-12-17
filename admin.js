@@ -1,6 +1,6 @@
 /* CRM Autos del Sur RC - lógica principal (Firebase Auth + Firestore) */
 import { firebaseConfig, FIREBASE_READY, FIREBASE_SDK } from "./firebase-config.js";
-import { AGENCIA, DOCS, ESTADOS, TIPOS, TRANS, COMB, CUOTAS, MAX_FILE, fmtN, fmtM, toNum, hoy, fmtFecha, cuota, waNum, conv } from "./admin-data.js";
+import { AGENCIA, DOCS, ESTADOS, TIPOS, TRANS, COMB, CUOTAS, MAX_FILE, fmtN, fmtM, toNum, hoy, fmtFecha, cotizarProgresivo, compressImage, waNum, conv } from "./admin-data.js";
 import { pdfStock, pdfCotizacion } from "./admin-pdf.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -19,7 +19,7 @@ async function main() {
   const { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, writeBatch, serverTimestamp, deleteDoc } = F;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 
-  const S = { user: null, role: null, veh: [], ops: [], deu: [], cos: {}, cfg: { dolar: 1200, tna: 55, uva: 25 }, tab: "stock", q: "", fe: "", unsub: [], autoImportDone: false };
+  const S = { user: null, role: null, veh: [], ops: [], deu: [], cos: {}, cfg: { dolar: 1200, pctBase: 55 }, tab: "stock", q: "", fe: "", unsub: [], autoImportDone: false };
   const isAdmin = () => S.role === "admin";
   const vehById = id => S.veh.find(v => v.id === id);
   const newId = col => doc(collection(db, col)).id;
@@ -155,14 +155,16 @@ async function main() {
   /* ------------------------------ FORMULARIO VEHÍCULO ------------------------------ */
   async function openVeh(id) {
     const v0 = id ? vehById(id) : null, vid = id || newId("vehiculos");
-    const d = { estado: "Disponible", moneda: "ARS", tipo: "Auto", transmision: "Manual", combustible: "Nafta", ...v0 };
+    const d = { estado: "Disponible", moneda: "ARS", tipo: "Auto", transmision: "Manual", combustible: "Nafta", publicado: true, ...v0 };
     let docs = { ...(d.docs || {}) }, docFiles = { ...(d.docFiles || {}) };
     const pend = {}, rem = new Set();
+    let fotos = [...(d.fotos || [])];
+    const fotoPend = {}, fotoCache = {}, fotoRem = new Set();
     const cs = S.cos[vid] || { compra: 0, compraMoneda: "ARS", items: [] };
     let items = (cs.items || []).map(x => ({ ...x }));
     const admin = isAdmin();
 
-    const tabs = `<div class="sh-tabs"><button data-s="datos" class="on">Datos</button><button data-s="docs">Documentación</button>${admin ? `<button data-s="gastos">Gastos y costos</button>` : ""}<button data-s="web">Web</button></div>`;
+    const tabs = `<div class="sh-tabs"><button data-s="datos" class="on">Datos</button><button data-s="docs">Documentación</button>${admin ? `<button data-s="gastos">Gastos y costos</button>` : ""}<button data-s="web">Web y fotos</button></div>`;
     const body = `
     <div class="sec" data-sec="datos">
       <label>Marca y modelo<input name="nombre" value="${esc(d.nombre)}" placeholder="Ej: Fiat Palio Fire 1.4"></label>
@@ -179,10 +181,19 @@ async function main() {
       <div id="gRows" class="sec"></div><div id="gTot"></div></div>` : ""}
     <div class="sec" data-sec="web" hidden>
       <label class="chk"><input type="checkbox" name="publicado" ${d.publicado ? "checked" : ""}> Publicar esta unidad en la web</label>
-      <label>Fotos (una URL o ruta por línea)<textarea name="fotos" placeholder="https://… o CATALOGO/CARPETA/foto.jpg">${esc((d.fotos || []).join("\n"))}</textarea></label>
+      <div class="upbar">
+        <label class="btn red sm">+ Subir fotos (JPG, PNG, WEBP)<input hidden type="file" id="upFotos" accept="image/jpeg,image/png,image/webp" multiple></label>
+        <span class="muted" id="upInfo">Se comprimen automáticamente antes de guardar.</span>
+      </div>
+      <div id="upGrid" class="upgrid"></div>
+      <details><summary class="link" style="text-align:left">Agregar URL o ruta manual</summary>
+        <div class="sec" style="margin-top:8px">
+          <div class="f2"><input id="fotoUrlIn" placeholder="https://… o CATALOGO/CARPETA/foto.jpg"><button type="button" class="btn ghost sm" id="addFotoUrl">+ Agregar</button></div>
+        </div>
+      </details>
       <label>Datos destacados (separados por coma; vacío = automático)<input name="specsWeb" value="${esc(d.specsWeb)}" placeholder="2018, 128.000 km, Manual"></label>
       <label>Descripción / equipamiento<textarea name="desc" style="min-height:120px">${esc(d.desc)}</textarea></label>
-      <p class="muted">La web muestra solo unidades publicadas y no vendidas. Las fotos deben estar online (URL) o dentro de la carpeta del sitio.</p>
+      <p class="muted">La primera foto es la portada en la web. Solo se muestran unidades publicadas y no vendidas.</p>
     </div>`;
     const foot = `<button class="btn red" id="vSave">GUARDAR CAMBIOS</button><button class="btn ghost" id="vCot">COTIZAR FINANCIACIÓN</button>${id ? `<button class="btn danger" id="vDel">ELIMINAR</button>` : ""}<button class="btn ghost" data-close>CANCELAR</button>`;
     const sh = modal(id ? "Editar unidad" : "Nuevo ingreso", body, foot, { tabs });
@@ -245,12 +256,71 @@ async function main() {
       sh.sums = sums;
     }
 
+    /* fotos web (subida comprimida + galería) */
+    const upGrid = $("#upGrid", sh), upInfo = $("#upInfo", sh);
+    function drawFotos() {
+      upGrid.innerHTML = fotos.map((f, i) => {
+        const src = f.startsWith("archivo:") ? (fotoCache[f] || "") : (/^(https?:|data:)/.test(f) ? f : encodeURI(f));
+        return `<div class="upcard ${i === 0 ? "portada" : ""}">
+          ${i === 0 ? `<span class="ptag">PORTADA</span>` : ""}
+          ${src ? `<img src="${src}" alt="Foto ${i + 1}">` : `<div style="aspect-ratio:4/3;display:grid;place-items:center;color:#777;font-size:.75rem">Cargando…</div>`}
+          <div class="upacts">${i > 0 ? `<button type="button" data-fport="${i}">Portada</button>` : ""}<button type="button" data-fdel="${i}">Quitar</button></div>
+        </div>`;
+      }).join("") || `<p class="muted" style="grid-column:1/-1">Sin fotos cargadas.</p>`;
+    }
+    drawFotos();
+    Promise.all(fotos.filter(f => f.startsWith("archivo:")).map(async f => {
+      try {
+        const r = await getDoc(doc(db, "archivos", f.slice(8)));
+        if (r.exists() && r.data().data) fotoCache[f] = r.data().data;
+      } catch {}
+    })).then(drawFotos);
+
+    $("#upFotos", sh).onchange = async e => {
+      const files = [...e.target.files]; e.target.value = "";
+      if (!files.length) return;
+      upInfo.textContent = `Comprimiendo ${files.length} foto(s)…`;
+      let ok = 0;
+      for (const file of files) {
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { toast(`${file.name}: solo JPG, PNG o WEBP.`, true); continue; }
+        try {
+          const comp = await compressImage(file);
+          const docId = `${vid}_img_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+          const refKey = `archivo:${docId}`;
+          fotoPend[docId] = comp;
+          fotoCache[refKey] = comp.data;
+          fotos.push(refKey);
+          ok++;
+        } catch (err) { toast(`${file.name}: ${err.message}`, true); }
+      }
+      upInfo.textContent = ok ? `${ok} foto(s) lista(s). Tocá GUARDAR CAMBIOS.` : "Se comprimen automáticamente antes de guardar.";
+      drawFotos();
+    };
+    $("#addFotoUrl", sh).onclick = () => {
+      const u = $("#fotoUrlIn", sh).value.trim(); if (!u) return;
+      fotos.push(u); $("#fotoUrlIn", sh).value = ""; drawFotos();
+    };
+    upGrid.addEventListener("click", e => {
+      const p = e.target.closest("[data-fport]"), r = e.target.closest("[data-fdel]");
+      if (p) { const i = +p.dataset.fport; fotos.unshift(fotos.splice(i, 1)[0]); drawFotos(); }
+      if (r) {
+        const i = +r.dataset.fdel, removed = fotos.splice(i, 1)[0];
+        if (removed && removed.startsWith("archivo:")) {
+          const docId = removed.slice(8);
+          delete fotoPend[docId];
+          if (!v0?.fotos || v0.fotos.includes(removed)) fotoRem.add(docId);
+        }
+        drawFotos();
+      }
+    });
+
     $("#vCot", sh).onclick = () => { const snap = { nombre: g("nombre").value, precio: toNum(g("precio").value), moneda: g("moneda").value }; closeModal(); openCot(null, snap); };
     if (id) $("#vDel", sh).onclick = async () => {
       if (!confirm("¿Eliminar esta unidad y sus archivos?")) return;
       const b = writeBatch(db);
       b.delete(doc(db, "vehiculos", vid)); b.delete(doc(db, "catalogo", vid)); b.delete(doc(db, "costos", vid));
       DOCS.filter(x => x.file).forEach(x => b.delete(doc(db, "archivos", `${vid}_${x.k}`)));
+      (v0?.fotos || []).filter(f => f.startsWith("archivo:")).forEach(f => b.delete(doc(db, "archivos", f.slice(8))));
       try { await b.commit(); toast("Unidad eliminada."); closeModal(); } catch (e) { console.error(e); toast("No se pudo eliminar.", true); }
     };
     $("#vSave", sh).onclick = async () => {
@@ -259,19 +329,21 @@ async function main() {
         nombre, anio: g("anio").value.trim(), km: toNum(g("km").value), dominio: g("dominio").value.trim().toUpperCase(), tipo: g("tipo").value,
         transmision: g("transmision").value, combustible: g("combustible").value, color: g("color").value.trim(), precio: toNum(g("precio").value),
         moneda: g("moneda").value, estado: g("estado").value, notas: g("notas").value.trim(), docs, docFiles,
-        publicado: g("publicado").checked, fotos: g("fotos").value.split("\n").map(s => s.trim()).filter(Boolean),
+        publicado: g("publicado").checked, fotos,
         specsWeb: g("specsWeb").value.trim(), desc: g("desc").value.trim(), orden: v0?.orden ?? -Date.now(), updatedAt: stamp()
       };
       const b = writeBatch(db);
       b.set(doc(db, "vehiculos", vid), v, { merge: true });
       Object.entries(pend).forEach(([k, a]) => b.set(doc(db, "archivos", `${vid}_${k}`), { vehiculoId: vid, docKey: k, ...a, updatedAt: stamp() }));
       rem.forEach(k => b.delete(doc(db, "archivos", `${vid}_${k}`)));
+      Object.entries(fotoPend).forEach(([docId, a]) => b.set(doc(db, "archivos", docId), { vehiculoId: vid, publico: true, ...a, updatedAt: stamp() }));
+      fotoRem.forEach(docId => b.delete(doc(db, "archivos", docId)));
       if (admin) {
         const t = sh.sums();
         b.set(doc(db, "costos", vid), { vehiculoId: vid, compra: toNum(g("compra").value), compraMoneda: g("compraMoneda").value, items: items.filter(i => i.concepto || i.valor), totales: t, updatedAt: stamp() });
       }
       syncCat(b, vid, v);
-      try { await b.commit(); toast("Unidad guardada."); closeModal(); } catch (e) { console.error(e); toast("No se pudo guardar: " + (e.code || e.message), true); }
+      try { await b.commit(); toast("Unidad guardada y sincronizada."); closeModal(); } catch (e) { console.error(e); toast("No se pudo guardar: " + (e.code || e.message), true); }
     };
   }
 
@@ -412,7 +484,7 @@ async function main() {
     $("#view").innerHTML = `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
       <div class="item"><h3>Parámetros</h3>
         <label>Cotización del dólar ($)<input id="cDolar" inputmode="decimal" value="${fmtN(c.dolar)}"></label>
-        <div class="f2"><label>Tasa (TNA %)<input id="cTna" inputmode="decimal" value="${c.tna}"></label><label>UVA (TNA %)<input id="cUva" inputmode="decimal" value="${c.uva}"></label></div>
+        <label>Porcentaje base por defecto (12 cuotas, %)<input id="cPct" inputmode="decimal" value="${c.pctBase ?? 55}"></label>
         ${isAdmin() ? `<button class="btn red" id="cSave">GUARDAR CAMBIOS</button>` : `<p class="muted">Solo un Administrador puede modificarlos.</p>`}</div>
       <div class="item"><h3>Catálogo de la web</h3><p class="meta">Las unidades marcadas como “Publicar en la web” se sincronizan solas al guardar.</p>
         <button class="btn ghost" id="cImport">Importar catálogo actual de la web</button><button class="btn ghost" id="cResync">Republicar catálogo</button></div>
@@ -424,7 +496,7 @@ async function main() {
     $("#cImport").onclick = () => importCatalog({ silent: false });
     if (isAdmin()) {
       $("#cSave").onclick = async () => {
-        S.cfg = { dolar: toNum($("#cDolar").value) || 1, tna: toNum($("#cTna").value), uva: toNum($("#cUva").value) };
+        S.cfg = { dolar: toNum($("#cDolar").value) || 1, pctBase: toNum($("#cPct").value) };
         await setDoc(doc(db, "config", "general"), S.cfg, { merge: true }); toast("Configuración guardada.");
       };
       try { const r = (await getDoc(doc(db, "config", "roles"))).data() || {}; $("#rAdm").value = (r.admins || []).join("\n"); $("#rStf").value = (r.staff || []).join("\n"); } catch {}
@@ -477,54 +549,91 @@ async function main() {
   /* ------------------------------ COTIZADOR DE FINANCIACIÓN ------------------------------ */
   function openCot(vehId, snap) {
     const v0 = vehId ? vehById(vehId) : null, base = v0 || snap || {};
-    const dolar0 = Number(S.cfg.dolar) || 1;
+    const dolar0 = Number(S.cfg.dolar) || 1, pct0 = S.cfg.pctBase ?? 55;
+    const initMonto = base.precio ? (base.moneda === "USD" ? base.precio * dolar0 : base.precio) : 0;
     const body = `
       <div class="f2"><label>Cliente<input name="cliente" placeholder="Nombre"></label><label>Teléfono (WhatsApp)<input name="tel" type="tel" placeholder="11 1234-5678"></label></div>
       <label>Vehículo<select name="sel"><option value="">— Otro / manual —</option>${S.veh.filter(v => v.estado !== "Vendido").map(v => `<option value="${v.id}" ${v0 && v.id === v0.id ? "selected" : ""}>${esc(v.nombre)}</option>`).join("")}</select></label>
       <label>Descripción del vehículo<input name="vehiculo" value="${esc(base.nombre)}"></label>
       <div class="f3"><label>Precio<input name="precio" inputmode="decimal" value="${base.precio ? fmtN(base.precio) : ""}"></label><label>Moneda<select name="moneda">${opt(["ARS", "USD"], base.moneda || "ARS")}</select></label><label>Entrega / anticipo<input name="entrega" inputmode="decimal" placeholder="0"></label></div>
       <label id="dolarL" hidden>Cotización del dólar ($)<input name="dolar" inputmode="decimal" value="${fmtN(dolar0)}"></label>
-      <div class="total"><span>Saldo a financiar</span><span id="qSaldo">-</span></div>
-      <div class="f2"><label class="chk"><input type="checkbox" name="mTasa" checked> Tasa</label><label>TNA %<input name="tTasa" inputmode="decimal" value="${S.cfg.tna}"></label></div>
-      <div class="f2"><label class="chk"><input type="checkbox" name="mUva" checked> UVA</label><label>TNA % (UVA)<input name="tUva" inputmode="decimal" value="${S.cfg.uva}"></label></div>
-      <div><label style="margin-bottom:6px">Cuotas</label><div class="chips"><label><input type="checkbox" id="cAll" checked> Todas</label>${CUOTAS.map(n => `<label><input type="checkbox" class="cq" value="${n}" checked> ${n}</label>`).join("")}</div></div>
+      <div class="f2">
+        <label>Nombre de la financiación<input name="nombreFin" value="Financiación" placeholder="Ej: Crédito banco, Financiación casa, Plan propio"></label>
+        <label>Porcentaje (%) base (12 cuotas)<input name="pctBase" inputmode="decimal" value="${pct0}"></label>
+      </div>
+      <label>Monto a financiar ($)<input name="montoFin" inputmode="decimal" value="${initMonto ? fmtN(initMonto) : ""}" placeholder="Se calcula solo o ingresalo manual"></label>
+      <div><label style="margin-bottom:6px">Cuotas (escala progresiva: cuotas / 12)</label><div class="chips"><label><input type="checkbox" id="cAll" checked> Todas</label>${CUOTAS.map(n => `<label><input type="checkbox" class="cq" value="${n}" checked> ${n}</label>`).join("")}</div></div>
       <div id="qOut" class="qres"></div>`;
     const sh = modal("Cotizador de financiación", body, `<button class="btn red" id="qPdf">DESCARGAR PDF</button><button class="btn red" id="qWa">ENVIAR POR WHATSAPP</button><button class="btn ghost" data-close>CANCELAR</button>`);
     const g = n => sh.querySelector(`[name="${n}"]`);
-    let last = null;
-    function calc() {
+    let last = null, manualMonto = false, overrides = {};
+
+    function syncMonto() {
       const moneda = g("moneda").value, precio = toNum(g("precio").value), entrega = toNum(g("entrega").value), dolar = toNum(g("dolar").value) || 1;
       $("#dolarL", sh).hidden = moneda !== "USD";
       const saldoVeh = Math.max(precio - entrega, 0), saldoARS = moneda === "USD" ? saldoVeh * dolar : saldoVeh;
-      $("#qSaldo", sh).textContent = fmtM(saldoVeh, moneda) + (moneda === "USD" ? ` (≈ ${fmtM(saldoARS, "ARS")})` : "");
-      const ns = $$(".cq", sh).filter(c => c.checked).map(c => +c.value);
-      const mods = [];
-      if (g("mTasa").checked) mods.push({ nombre: "Tasa", tna: toNum(g("tTasa").value) });
-      if (g("mUva").checked) mods.push({ nombre: "UVA", tna: toNum(g("tUva").value) });
-      mods.forEach(m => (m.rows = ns.map(n => { const c = cuota(saldoARS, m.tna, n); return { n, cuota: c, total: c * n }; })));
-      last = { cliente: g("cliente").value.trim(), tel: g("tel").value.trim(), vehiculo: g("vehiculo").value.trim(), moneda, precio, entrega, saldoVeh, saldoARS, dolar, modalidades: mods };
-      $("#qOut", sh).innerHTML = !saldoARS ? `<p class="muted">Ingresá el precio para calcular.</p>` : !mods.length || !ns.length ? `<p class="muted">Elegí al menos una modalidad y una cantidad de cuotas.</p>` :
-        mods.map(m => `<h4>${m.nombre} · ${m.tna}% anual</h4>${m.rows.map(r => `<div class="qrow"><span>${r.n} cuotas de</span><b>${fmtM(r.cuota, "ARS")}</b></div>`).join("")}`).join("");
-      return saldoARS && mods.length && ns.length;
+      if (!manualMonto) g("montoFin").value = saldoARS ? fmtN(Math.round(saldoARS)) : "";
     }
-    sh.addEventListener("input", calc);
-    sh.addEventListener("change", e => {
-      if (e.target.id === "cAll") $$(".cq", sh).forEach(c => (c.checked = e.target.checked));
-      else if (e.target.classList.contains("cq")) $("#cAll", sh).checked = $$(".cq", sh).every(c => c.checked);
-      if (e.target.name === "sel") { const v = vehById(e.target.value); if (v) { g("vehiculo").value = v.nombre; g("precio").value = v.precio ? fmtN(v.precio) : ""; g("moneda").value = v.moneda || "ARS"; } }
+    function calc() {
+      const moneda = g("moneda").value, precio = toNum(g("precio").value), entrega = toNum(g("entrega").value), dolar = toNum(g("dolar").value) || 1;
+      $("#dolarL", sh).hidden = moneda !== "USD";
+      const montoBase = toNum(g("montoFin").value);
+      const montoVeh = moneda === "USD" ? montoBase / dolar : montoBase;
+      const nombreFin = g("nombreFin").value.trim() || "Financiación", pctBase = toNum(g("pctBase").value);
+      const ns = $$(".cq", sh).filter(c => c.checked).map(c => +c.value);
+      const rows = ns.map(n => cotizarProgresivo(montoBase, pctBase, n, overrides[n] != null ? overrides[n] : null));
+      last = { cliente: g("cliente").value.trim(), tel: g("tel").value.trim(), vehiculo: g("vehiculo").value.trim(), moneda, precio, entrega, montoBase, montoVeh, dolar, nombreFin, pctBase, rows };
+      $("#qOut", sh).innerHTML = !montoBase ? `<p class="muted">Ingresá el precio o el monto a financiar.</p>` : !ns.length ? `<p class="muted">Elegí al menos una cantidad de cuotas.</p>` :
+        `<h4>${esc(nombreFin)} · ${pctBase}% base</h4>` + rows.map(r => `<div class="qrow">
+          <div class="qm"><span>${r.n} cuotas</span><small>Total: ${fmtM(r.totalFinanciado, "ARS")}</small></div>
+          <label style="gap:2px;font-size:.7rem">%<input class="qpct" data-n="${r.n}" inputmode="decimal" value="${Number(r.pctTotal.toFixed(2))}"></label>
+          <b>${fmtM(r.valorCuota, "ARS")}</b>
+        </div>`).join("");
+      return montoBase > 0 && ns.length > 0;
+    }
+    function updateRowsInPlace() {
+      const montoBase = toNum(g("montoFin").value), pctBase = toNum(g("pctBase").value);
+      const ns = $$(".cq", sh).filter(c => c.checked).map(c => +c.value);
+      const rows = ns.map(n => cotizarProgresivo(montoBase, pctBase, n, overrides[n] != null ? overrides[n] : null));
+      last = { ...last, montoBase, pctBase, nombreFin: g("nombreFin").value.trim() || "Financiación", rows };
+      rows.forEach(r => {
+        const inp = $(`.qpct[data-n="${r.n}"]`, sh); if (!inp) return;
+        const rowEl = inp.closest(".qrow");
+        rowEl.querySelector(".qm small").textContent = "Total: " + fmtM(r.totalFinanciado, "ARS");
+        rowEl.querySelector("b").textContent = fmtM(r.valorCuota, "ARS");
+      });
+    }
+
+    sh.addEventListener("input", e => {
+      const t = e.target;
+      if (t.classList.contains("qpct")) { overrides[+t.dataset.n] = toNum(t.value); updateRowsInPlace(); return; }
+      if (t.name === "montoFin") { manualMonto = true; calc(); return; }
+      if (t.name === "pctBase") { overrides = {}; calc(); return; }
+      if (["precio", "entrega", "dolar"].includes(t.name)) { manualMonto = false; syncMonto(); }
       calc();
     });
-    calc();
+    sh.addEventListener("change", e => {
+      const t = e.target;
+      if (t.id === "cAll") $$(".cq", sh).forEach(c => (c.checked = t.checked));
+      else if (t.classList.contains("cq")) $("#cAll", sh).checked = $$(".cq", sh).every(c => c.checked);
+      if (t.name === "sel") {
+        const v = vehById(t.value);
+        if (v) { g("vehiculo").value = v.nombre; g("precio").value = v.precio ? fmtN(v.precio) : ""; g("moneda").value = v.moneda || "ARS"; manualMonto = false; syncMonto(); }
+      }
+      if (t.name === "moneda") { manualMonto = false; syncMonto(); }
+      calc();
+    });
+    syncMonto(); calc();
     $("#qPdf", sh).onclick = async () => {
-      if (!calc()) return toast("Completá precio, modalidad y cuotas.", true);
+      if (!calc()) return toast("Completá el monto a financiar y las cuotas.", true);
       if (!window.jspdf) return toast("El generador de PDF todavía está cargando.", true);
       try { await pdfCotizacion(last); } catch (e) { console.error(e); toast("No se pudo generar el PDF.", true); }
     };
     $("#qWa", sh).onclick = () => {
-      if (!calc()) return toast("Completá precio, modalidad y cuotas.", true);
+      if (!calc()) return toast("Completá el monto a financiar y las cuotas.", true);
       const q = last;
-      const lines = q.modalidades.map(m => `*${m.nombre} (${m.tna}% anual)*\n` + m.rows.map(r => `• ${r.n} cuotas de ${fmtM(r.cuota, "ARS")}`).join("\n")).join("\n\n");
-      const txt = `Hola${q.cliente ? " " + q.cliente : ""}! Te paso la cotización de financiación de ${AGENCIA.nombre}:\n\n🚗 ${q.vehiculo || "Vehículo"}\nPrecio: ${fmtM(q.precio, q.moneda)}\nEntrega: ${fmtM(q.entrega, q.moneda)}\nSaldo a financiar: ${fmtM(q.saldoVeh, q.moneda)}${q.moneda === "USD" ? ` (≈ ${fmtM(q.saldoARS, "ARS")})` : ""}\n\n${lines}\n\nCotización orientativa, sujeta a aprobación crediticia. Las cuotas UVA se ajustan por UVA.\n📍 ${AGENCIA.direccion} · ${AGENCIA.telefono}`;
+      const lines = q.rows.map(r => `• ${r.n} cuotas de ${fmtM(r.valorCuota, "ARS")} (${Number(r.pctTotal.toFixed(1))}% · Total ${fmtM(r.totalFinanciado, "ARS")})`).join("\n");
+      const txt = `Hola${q.cliente ? " " + q.cliente : ""}! Te paso la cotización de financiación de ${AGENCIA.nombre}:\n\n🚗 ${q.vehiculo || "Vehículo"}${q.precio ? `\nPrecio: ${fmtM(q.precio, q.moneda)}` : ""}\nEntrega: ${fmtM(q.entrega, q.moneda)}\nMonto a financiar: ${fmtM(q.montoBase, "ARS")}\n\n*${q.nombreFin} (${q.pctBase}% base)*\n${lines}\n\nCotización orientativa, sujeta a aprobación crediticia.\n📍 ${AGENCIA.direccion} · ${AGENCIA.telefono}`;
       const n = waNum(q.tel); window.open(`https://wa.me/${n}?text=${encodeURIComponent(txt)}`, "_blank");
       if (!n) toast("Sin teléfono: elegí el contacto en WhatsApp.");
     };

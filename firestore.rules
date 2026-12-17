@@ -28,7 +28,10 @@ service cloud.firestore {
     match /vehiculos/{id}   { allow read, write: if isStaff(); }
     match /operaciones/{id} { allow read, write: if isStaff(); }
     match /deudas/{id}      { allow read, write: if isStaff(); }
-    match /archivos/{id}    { allow read, write: if isStaff(); }
+    match /archivos/{id} {
+      allow read: if isStaff() || (resource != null && resource.data.publico == true);
+      allow write: if isStaff();
+    }
 
     // Costos de compra y gastos por unidad: solo Administrador
     match /costos/{id}      { allow read, write: if isAdmin(); }
