@@ -19,7 +19,7 @@ async function main() {
   const { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, writeBatch, serverTimestamp, deleteDoc } = F;
   const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
 
-  const S = { user: null, role: null, veh: [], ops: [], deu: [], cos: {}, cfg: { dolar: 1200, tna: 55, uva: 25 }, tab: "stock", q: "", fe: "", unsub: [] };
+  const S = { user: null, role: null, veh: [], ops: [], deu: [], cos: {}, cfg: { dolar: 1200, tna: 55, uva: 25 }, tab: "stock", q: "", fe: "", unsub: [], autoImportDone: false };
   const isAdmin = () => S.role === "admin";
   const vehById = id => S.veh.find(v => v.id === id);
   const newId = col => doc(collection(db, col)).id;
@@ -65,7 +65,13 @@ async function main() {
     }, err => { console.error(col, err); toast(`Sin acceso a "${col}". Revisá las reglas de Firestore.`, true); }));
   }
   function startData() {
-    listen("vehiculos", "veh", a => (S.veh = a.sort((x, y) => (x.orden ?? 0) - (y.orden ?? 0))));
+    listen("vehiculos", "veh", a => {
+      S.veh = a.sort((x, y) => (x.orden ?? 0) - (y.orden ?? 0));
+      if (!S.veh.length && !S.autoImportDone) {
+        S.autoImportDone = true;
+        importCatalog({ silent: true });
+      }
+    });
     listen("operaciones", "ops", a => (S.ops = a.sort((x, y) => String(y.fecha).localeCompare(String(x.fecha)))));
     listen("deudas", "deu", a => (S.deu = a.sort((x, y) => (y.saldo > 0) - (x.saldo > 0))));
     if (isAdmin()) listen("costos", "cos", a => { S.cos = {}; a.forEach(c => (S.cos[c.id] = c)); });
@@ -415,7 +421,7 @@ async function main() {
       const b = writeBatch(db); S.veh.forEach(v => syncCat(b, v.id, v));
       try { await b.commit(); toast("Catálogo republicado."); } catch (e) { toast("No se pudo republicar.", true); }
     };
-    $("#cImport").onclick = importCatalog;
+    $("#cImport").onclick = () => importCatalog({ silent: false });
     if (isAdmin()) {
       $("#cSave").onclick = async () => {
         S.cfg = { dolar: toNum($("#cDolar").value) || 1, tna: toNum($("#cTna").value), uva: toNum($("#cUva").value) };
@@ -430,19 +436,42 @@ async function main() {
       };
     }
   }
-  async function importCatalog() {
+  function parseCatalogUnit(c, i) {
+    const sp = c.specs || [], joined = `${c.name} ${sp.join(" ")} ${c.desc || ""}`.toLowerCase();
+    const tipo = /cuatriciclo/i.test(c.name) ? "Cuatriciclo"
+      : /yamaha|honda|bmw gs/i.test(c.name) ? "Moto"
+      : /fiorino|kangoo/i.test(c.name) ? "Utilitario"
+      : /ranger|hilux|territory/i.test(c.name) ? "Camioneta" : "Auto";
+    const transmision = /autom[aá]tic|\bat\b/i.test(joined) ? "Automática" : "Manual";
+    const combustible = /hdi|di[eé]sel|tdi/i.test(joined) ? "Diésel"
+      : /gnc/i.test(joined) ? (/nafta/i.test(joined) ? "Nafta/GNC" : "GNC")
+      : /h[ií]brido/i.test(joined) ? "Híbrido" : "Nafta";
+    const anio = (sp.find(s => /^\d{4}$/.test(s.trim())) || "").trim();
+    const kmStr = sp.find(s => /km/i.test(s)) || "";
+    return {
+      nombre: c.name, anio, km: kmStr ? toNum(kmStr) : 0, dominio: "", tipo, transmision, combustible, color: "",
+      precio: c.price || 0, moneda: c.cur || "ARS", estado: "Disponible", notas: "", docs: {}, docFiles: {},
+      publicado: true, fotos: (c.imgs || []).map(f => `CATALOGO/${c.folder}/${f}`),
+      specsWeb: sp.join(", "), desc: c.desc || "", orden: i, origenFolder: c.folder || "", updatedAt: stamp()
+    };
+  }
+  async function importCatalog({ silent = false } = {}) {
     const base = window.CATALOGO_BASE || [];
-    if (!base.length) return toast("No se encontró el catálogo base (catalog-data.js).", true);
-    if (!confirm(`Se importarán hasta ${base.length} unidades del catálogo actual (las que ya existan por nombre se omiten).`)) return;
+    if (!base.length) { if (!silent) toast("No se encontró el catálogo base (catalog-data.js).", true); return; }
+    if (!silent && !confirm(`Se importarán las unidades del catálogo actual que falten (hasta ${base.length}, sin duplicar).`)) return;
     const b = writeBatch(db); let n = 0;
     base.forEach((c, i) => {
-      if (S.veh.some(v => v.nombre === c.name)) return;
-      const sp = c.specs || [], id = newId("vehiculos");
-      const v = { nombre: c.name, anio: /^\d{4}$/.test(sp[0] || "") ? sp[0] : "", km: /km/i.test(sp[1] || "") ? toNum(sp[1]) : 0, dominio: "", tipo: /yamaha|honda|bmw gs/i.test(c.name) ? "Moto" : "Auto", transmision: "Manual", combustible: "Nafta", color: "", precio: c.price || 0, moneda: c.cur || "ARS", estado: "Disponible", notas: "", docs: {}, docFiles: {}, publicado: true, fotos: (c.imgs || []).map(f => `CATALOGO/${c.folder}/${f}`), specsWeb: sp.join(", "), desc: c.desc || "", orden: i, updatedAt: stamp() };
-      b.set(doc(db, "vehiculos", id), v); syncCat(b, id, v); n++;
+      if (S.veh.some(v => (c.folder && v.origenFolder === c.folder) || v.nombre.toLowerCase() === c.name.toLowerCase())) return;
+      const slug = (c.folder || c.name).toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      const id = `cat_${slug}`;
+      const v = parseCatalogUnit(c, i);
+      b.set(doc(db, "vehiculos", id), v, { merge: true }); syncCat(b, id, v); n++;
     });
-    if (!n) return toast("Todo el catálogo ya estaba importado.");
-    try { await b.commit(); toast(`${n} unidades importadas.`); } catch (e) { console.error(e); toast("No se pudo importar: " + (e.code || e.message), true); }
+    if (!n) { if (!silent) toast("Todo el catálogo ya estaba importado."); return; }
+    try {
+      await b.commit();
+      toast(silent ? `Se importaron ${n} unidades de la web al Stock.` : `${n} unidades importadas.`);
+    } catch (e) { console.error(e); if (!silent) toast("No se pudo importar: " + (e.code || e.message), true); }
   }
 
   /* ------------------------------ COTIZADOR DE FINANCIACIÓN ------------------------------ */
